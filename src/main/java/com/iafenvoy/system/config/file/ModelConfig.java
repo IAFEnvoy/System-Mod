@@ -7,7 +7,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.net.URI;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -54,9 +53,6 @@ public record ModelConfig(String model, String baseUrl, String providerType,
     }
 
     public boolean isDeepSeek() {
-        if ("deepseek".equals(this.providerType)) return true;
-        if (!"auto".equals(this.providerType)) return false;
-        String host = this.chatCompletionsEndpoint().getHost().toLowerCase(Locale.ROOT);
-        return host.equals("deepseek.com") || host.endsWith(".deepseek.com");
+        return ModelSettings.isDeepSeek(this.providerType, this.chatCompletionsEndpoint());
     }
 }

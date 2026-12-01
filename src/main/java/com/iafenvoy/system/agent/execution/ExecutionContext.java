@@ -470,12 +470,11 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
 
     private <I> String modelContent(MapCodec<I> inputCodec, I input) {
         Codec<ModelExecutor.Input<I>> codec = this.store().codec(ModelExecutor.Input.codec(inputCodec));
-        return CodecIO.encode(codec, new Input<I>(input, new ModelExecutor.RequestContext(this.language)));
+        return CodecIO.encode(codec, new ModelExecutor.Input<>(input, new ModelExecutor.RequestContext(this.language)));
     }
 
     @Override
-    public <I, O> O model(String instruction, MapCodec<I> inputCodec, I input, List<ModelClient.Function> functions,
-                          Function<ModelClient.Reply, O> decoder) throws Exception {
+    public <I, O> O model(String instruction, MapCodec<I> inputCodec, I input, List<ModelClient.Function> functions, Function<ModelClient.Reply, O> decoder) throws Exception {
         return this.model(instruction, inputCodec, input, functions, ModelClient.Options.DEFAULT, decoder);
     }
 

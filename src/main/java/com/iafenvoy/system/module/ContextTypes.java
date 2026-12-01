@@ -1,12 +1,12 @@
 package com.iafenvoy.system.module;
 
+import com.iafenvoy.assistant.search.SearchGateway;
 import com.iafenvoy.system.assistant.AssistantCardDisplays;
 import com.iafenvoy.system.assistant.MinecraftTools;
 import com.iafenvoy.system.assistant.commerce.CommerceCatalogs;
 import com.iafenvoy.system.assistant.commerce.CommerceTransactions;
 import com.iafenvoy.system.assistant.item.ItemSearches;
 import com.iafenvoy.system.data.database.AgentDatabases;
-import com.iafenvoy.system.search.SearchGateway;
 import com.iafenvoy.system.speech.quest.QuestNarration;
 
 /**

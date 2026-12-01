@@ -80,7 +80,7 @@ System 在 `com.iafenvoy.system.agent` 装配工作流、权限、存储和事�
 | `module/builtin/storage` | 签到、系统空间、成就、交易、模块覆盖与常驻卡片固定记录的业务 DataStorage |
 | `module/client` | 客户端模块契约、绑定/指令缓存、动态导航与工作台 |
 | `data` | 公共状态和业务数据；按定义、存储、网络或资源加载职责分包 |
-| `data/input、data/output、data/result、data/search` | 类型化工具/工作流参数、查询结果、卡片业务结果与搜索决策数据 |
+| `data/input、data/output、data/result` | 类型化工具/工作流参数、查询结果与卡片业务结果；搜索证据类型位于 Assistant Core |
 | `data/store` | FileAgentStore、玩家记录、对话文件、业务回执模型与 AgentJournalDataStorage 实现 |
 | `data/database、data/prompt` | 存档共享/玩家数据库、知识索引；提示词快照、占位符和 txt 重载监听器 |
 | `data/module、data/catalog` | 模块定义、三类目录与 CommerceCatalog 注册表快照；SystemDefinition / LotteryPool 位于 data 根包 |
@@ -90,7 +90,7 @@ System 在 `com.iafenvoy.system.agent` 装配工作流、权限、存储和事�
 | `screen、screen/gui` | 工作台、设置、用量界面与通知队列 |
 | `speech/quest` | 任务口播格式化、模型整理和背景分类缓存，通过 Agent 上下文共用预算与计量 |
 | `speech/aliyun、speech/tts、speech/asr` | 语音供应商协议、流式播放会话、音频缓存与可取消录音 |
-| `search` | Search / Fetch 协议、DeepSeek 客户端及 SearchGateway；由可选搜索模块导出 Tool |
+| Assistant Core `search` | Search / Fetch 协议、DeepSeek 客户端、逐请求生命周期、SearchGateway 用量信息及 SearchResearch 证据整理；System 模块负责授权和卡片 |
 | `registry` | 静态和数据包注册表声明、按键/声音/协议注册项、客户端模块缓存与语音工厂 Map |
 | `config` | Agent、模型、语义、客户端、语音与计费配置及 ConfigInstance |
 | `command、command/client` | 两端指令装配与补全桥接，具体入口由模块声明 |
@@ -398,10 +398,11 @@ AssistantServer 统一拥有 AgentDatabases：`<存档>/system/database/shared.d
 - `module/builtin/knowledge`：DatabaseQueryTool 聚合当前玩家 / 共享知识及授权说明书；QuestionModule 固定执行查库、命中整理、空结果授权判断，不让模型跳过查库。
 - `module/builtin/SearchSystemModule`：可选 ToolModule，仅导出两个工具；类型 ID system:web_search。相邻 SearchSystemClientModule 贡献搜索页，提交 QuestionInput.online。
 - `agent/react`、`agent/tool/ToolContext`：通用的有界循环、独立观察状态和工具权限快照；普通多步分析及搜索共用，不重置请求总预算。
-- `module/builtin/search`：WebResearch.nativeAnswer 使用一次原生联网模型请求，其余提供商复用通用 ReActLoop 和独立搜索工具；SearchObservation 位于 data/search；WebSearchTool / WebFetchTool 每次检查本次联网门禁。
-- `agent/model/DeepSeekWebSearch`：隔离原生联网的公开来源元数据、去重、长度限制与 Unicode 引用位置；ModelClient.Options 将请求级联网选项传到实际模型，不修改全局配置。
-- `search`：SearchProvider、DeepSeekSearchClient 与统一玩家计量 SearchGateway；复用 HttpTransport。
+- `module/builtin/search`：WebResearch 将提示词、联网门禁、独立 ToolContext、失败策略和卡片输出接到 Assistant Core 的 SearchResearch；WebSearchTool / WebFetchTool 每次检查本次联网门禁。
+- Assistant Core `model/DeepSeekWebSearch`、`model/ChatCompletion`、`model/ModelSettings`：处理原生联网请求、协议识别、公开来源元数据、去重、长度限制与 Unicode 引用位置；ModelClient.Options 将请求级联网选项传到实际模型，不修改全局配置。
+- Assistant Core `search`：SearchProvider、DeepSeekSearchClient、SearchSettings、SelectingSearchProvider、SearchGateway、SearchResearch 与 SearchObservation；协议不依赖 System 或 Saturn，复用 HttpTransport 和通用 ReAct。AssistantServices.SEARCH 提供可扩展的凭据工厂，SystemServices 只适配配置和凭据选择。
 - `config/file/SearchConfig`、`SearchPricingConfig`：分别管理连接与按千次价格；凭据从 `ApiConfig` 的 SEARCH 绑定解析，默认和模型共用 DeepSeek 凭据。
+- `assistant/usage/AssistantUsage`：在 Core 的 SearchGateway 请求开始回调中快照价格，收到操作类型、成功、计费和未知状态后计算金额，再由主线程写入账本；Core 不读取价格配置、不计算金额。
 - `config/credential`、`registry/SystemCredentialTypes`、`registry/SystemServices`、`screen/gui/ApiSettings`：凭据实现自己的 Codec、环境变量和控件，正式注册表分派类型；各用途 CredentialManager 直接创建实际服务，只选择账号，不保存服务 ID。设置编辑副本、标脏并立即保存；模型与搜索按请求捕获连接和凭据，语音继续独立会话，不同步密钥，见[API 管理](api-management.md)。
 - `speech/deepseek`、`data/speech/DeepSeek*Message`：HTTP PCM 流式合成、内存 WAV multipart 识别及协议 Codec；AsrProvider 可观察返回音频时长，SpeechPricingConfig 支持 SECONDS 逐次取整计费。详见[DeepSeek 语音](deepseek-speech.md)。
 - `data/usage/SearchUsage`：不可变计数，合入现有世界 SavedData 与 StreamCodec 快照；客户端语音账本不上传。

@@ -27,7 +27,7 @@ public record StorageConfig(int businessBytes, int chatBytes, int journalBytes, 
 
     public StorageConfig {
         // The journal shares the business file; its budgets must leave room for the remaining module data.
-        journalBytes = Math.min(journalBytes, Math.max(64 * KIB, businessBytes / 2));
-        taskBytes = Math.min(taskBytes, Math.max(32 * KIB, businessBytes / 4));
+        journalBytes = Math.clamp(businessBytes / 2, 64 * KIB, journalBytes);
+        taskBytes = Math.clamp(businessBytes / 4, 32 * KIB, taskBytes);
     }
 }

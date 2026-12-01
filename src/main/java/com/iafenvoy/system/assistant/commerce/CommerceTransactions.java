@@ -172,7 +172,7 @@ public final class CommerceTransactions {
             List<Purchase> orders = ModuleData.get(data, this.storage(type)).streamPurchases()
                     .sorted(Comparator.<Purchase, Boolean>comparing(purchase -> !Set.of("PREPARED", "PAYMENT_UNKNOWN").contains(purchase.state))
                             .thenComparing(Comparator.comparingLong((Purchase purchase) -> purchase.created).reversed())).toList();
-            int offset = Math.min(Math.max(0, requested), Math.max(0, orders.size() - 1));
+            int offset = Math.clamp(requested, 0, Math.max(0, orders.size() - 1));
             return new OrderPage(orders.subList(offset, Math.min(offset + 20, orders.size())), offset, orders.size());
         }));
     }

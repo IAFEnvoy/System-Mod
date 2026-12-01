@@ -2,6 +2,10 @@ package com.iafenvoy.system.registry;
 
 import com.iafenvoy.assistant.credential.CredentialManager;
 import com.iafenvoy.assistant.registry.AssistantServices;
+import com.iafenvoy.assistant.search.DeepSeekSearchClient;
+import com.iafenvoy.assistant.search.SearchException;
+import com.iafenvoy.assistant.search.SearchProvider;
+import com.iafenvoy.assistant.search.SelectingSearchProvider;
 import com.iafenvoy.assistant.speech.asr.AsrProvider;
 import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.system.agent.model.ModelClient;
@@ -10,8 +14,8 @@ import com.iafenvoy.system.config.credential.builtin.AliyunNlsCredential;
 import com.iafenvoy.system.config.credential.builtin.DashScopeCredential;
 import com.iafenvoy.system.config.credential.builtin.DeepSeekCredential;
 import com.iafenvoy.system.config.credential.builtin.OpenAiCredential;
-import com.iafenvoy.system.search.DeepSeekSearchClient;
-import com.iafenvoy.system.search.SearchProvider;
+import com.iafenvoy.system.config.file.ApiConfig;
+import com.iafenvoy.system.config.file.SearchConfig;
 import com.iafenvoy.system.speech.aliyun.AliyunAsrProvider;
 import com.iafenvoy.system.speech.aliyun.AliyunTtsProvider;
 import com.iafenvoy.system.speech.deepseek.DeepSeekAsrProvider;
@@ -26,8 +30,8 @@ public final class SystemServices {
             .register(DeepSeekCredential.class, OpenAiCompatibleClient::new)
             .register(OpenAiCredential.class, OpenAiCompatibleClient::new)
             .register(DashScopeCredential.class, OpenAiCompatibleClient::new);
-    public static final CredentialManager<SearchProvider> SEARCH = new CredentialManager<SearchProvider>()
-            .register(DeepSeekCredential.class, DeepSeekSearchClient::new);
+    public static final CredentialManager<SearchProvider> SEARCH = AssistantServices.SEARCH
+            .register(DeepSeekCredential.class, credential -> new DeepSeekSearchClient(SearchConfig.INSTANCE.get().settings(), credential.getApiKey()));
     public static final CredentialManager<TtsProvider> TTS = AssistantServices.TTS
             .register(DeepSeekCredential.class, DeepSeekTtsProvider::new)
             .register(DashScopeCredential.class, AliyunTtsProvider::new);
@@ -36,5 +40,16 @@ public final class SystemServices {
             .register(AliyunNlsCredential.class, AliyunAsrProvider::new);
 
     private SystemServices() {
+    }
+
+    public static SearchProvider configuredSearch() {
+        return new SelectingSearchProvider(() -> {
+            synchronized (SearchConfig.INSTANCE) {
+                synchronized (ApiConfig.INSTANCE) {
+                    return ApiConfig.INSTANCE.get().create("search", SEARCH)
+                            .orElseThrow(() -> new SearchException("SEARCH_NOT_CONFIGURED"));
+                }
+            }
+        }, () -> SearchConfig.INSTANCE.get().baseUrl());
     }
 }

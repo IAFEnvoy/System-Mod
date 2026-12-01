@@ -60,7 +60,7 @@ public final class TokenUsageData extends SavedData {
         PlayerUsage totals = PlayerUsage.empty(viewer, viewerName);
         // Merge into a detached accumulator; viewing totals must never mutate saved player entries.
         for (PlayerUsage entry : entries) totals.merge(entry);
-        int offset = Math.min(requestedOffset / PAGE_SIZE * PAGE_SIZE, Math.max(0, (entries.size() - 1) / PAGE_SIZE * PAGE_SIZE));
+        int offset = Math.clamp((entries.size() - 1) / PAGE_SIZE * PAGE_SIZE, 0, requestedOffset / PAGE_SIZE * PAGE_SIZE);
         List<TokenUsageSnapshot.Player> page = entries.stream().skip(offset).limit(PAGE_SIZE).map(PlayerUsage::snapshot).toList();
         return new TokenUsageSnapshot(all, canViewAll, offset, offset + PAGE_SIZE < entries.size(), entries.size(), totals.usage(), page);
     }

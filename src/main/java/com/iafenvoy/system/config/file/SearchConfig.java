@@ -1,5 +1,7 @@
 package com.iafenvoy.system.config.file;
 
+import com.iafenvoy.assistant.search.DeepSeekSearchClient;
+import com.iafenvoy.assistant.search.SearchSettings;
 import com.iafenvoy.saturn.util.codec.MiscCodecs;
 import com.iafenvoy.system.config.ConfigInstance;
 import com.mojang.serialization.Codec;
@@ -14,30 +16,23 @@ public record SearchConfig(String baseUrl, int maxResponseBytes) {
     public static final String FILE_NAME = "system-search.json";
     public static final Codec<SearchConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.comapFlatMap(value -> MiscCodecs.mapOrError(() -> {
-                endpoint(value, "search");
+                new SearchSettings(value, 1);
                 return value;
-            }), value -> value).lenientOptionalFieldOf("baseUrl", "https://api.deepseek.com/v1").forGetter(SearchConfig::baseUrl),
+            }), value -> value).lenientOptionalFieldOf("baseUrl", DeepSeekSearchClient.DEFAULT_BASE_URL).forGetter(SearchConfig::baseUrl),
             MiscCodecs.checked(Codec.INT, value1 -> value1 > 0).lenientOptionalFieldOf("maxResponseBytes", 4194304).forGetter(SearchConfig::maxResponseBytes)
     ).apply(i, SearchConfig::new));
     public static final ConfigInstance<SearchConfig> INSTANCE = ConfigInstance.of(FILE_NAME, CODEC,
-            new SearchConfig("https://api.deepseek.com/v1", 4194304));
+            new SearchConfig(DeepSeekSearchClient.DEFAULT_BASE_URL, 4194304));
+
+    public SearchSettings settings() {
+        return new SearchSettings(this.baseUrl, this.maxResponseBytes);
+    }
 
     public URI searchEndpoint() {
-        return endpoint(this.baseUrl, "search");
+        return this.settings().searchEndpoint();
     }
 
     public URI fetchEndpoint() {
-        return endpoint(this.baseUrl, "fetch");
-    }
-
-    private static URI endpoint(String baseUrl, String operation) {
-        URI uri = URI.create(baseUrl);
-        String host = uri.getHost();
-        boolean loopback = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host) || "[::1]".equals(host);
-        if (host == null || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null
-                || !("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()) && loopback)
-                || uri.getPort() < -1 || uri.getPort() == 0 || uri.getPort() > 65535)
-            throw new IllegalArgumentException("A fixed HTTPS search baseUrl or loopback HTTP endpoint is required");
-        return URI.create(baseUrl.replaceAll("/+$", "") + "/tools/" + operation);
+        return this.settings().fetchEndpoint();
     }
 }

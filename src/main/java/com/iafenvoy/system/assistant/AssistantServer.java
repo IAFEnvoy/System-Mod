@@ -4,6 +4,7 @@ import com.iafenvoy.assistant.chat.AiAccess;
 import com.iafenvoy.assistant.chat.AiAccessData;
 import com.iafenvoy.assistant.command.AiManagementCommands;
 import com.iafenvoy.assistant.execution.AgentLifecycle;
+import com.iafenvoy.assistant.search.SearchGateway;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.AgentEngine;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
@@ -28,7 +29,7 @@ import com.iafenvoy.system.module.ModuleManager;
 import com.iafenvoy.system.module.builtin.CoreSystemModule;
 import com.iafenvoy.system.network.ServerNetworkHandler;
 import com.iafenvoy.system.registry.SystemResourceKeys;
-import com.iafenvoy.system.search.SearchGateway;
+import com.iafenvoy.system.registry.SystemServices;
 import com.iafenvoy.system.speech.quest.QuestNarration;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
@@ -102,7 +103,7 @@ public final class AssistantServer implements AiManagementCommands.Host {
             this.engine.lifecycle((player, event) -> {
                 if (event == AgentLifecycle.EventType.REVOKED) this.databases.deletePlayer(player);
             });
-            SearchGateway search = this.own(new SearchGateway(new ConfiguredSearchProvider()));
+            SearchGateway search = this.own(new SearchGateway(SystemServices.configuredSearch()));
             this.narration = this.own(new QuestNarration(this.engine, this.databases.shared()));
             this.usage = new AssistantUsage(server, this.engine, search);
             this.refreshPrompts();

@@ -12,14 +12,14 @@
 | `module` | 功能契约与 ModuleManager；merge 下的类型化合并契约，builtin 下的配置类型、组运行时、工作流和工具组合 | 通用执行预算、网络协议处理 |
 | `speech` | ASR、TTS、播放会话与任务播报整理；quest 下的背景分类与缓存 | 商城和任务进度写入 |
 
-Assistant Core 提供 Agent 的网络传输、命令、混合路由、工作流与工具执行、持久化事件调度、ReAct、AI 权限和语音供应商。System 接入玩家绑定、功能权限、存档事务、领域工作流和卡片展示。
+Assistant Core 提供 Agent 的网络传输、命令、混合路由、工作流与工具执行、持久化事件调度、ReAct、AI 权限、语音供应商及联网搜索。搜索协议、逐请求生命周期、DeepSeek 原生联网解析与证据整理均在 Core；Core 仅报告计费所需的用量信息。System 接入玩家绑定、功能权限、存档事务、价格配置和金额计算、领域工作流和卡片展示。
 
 具体位置：
 
 - `module.builtin.<功能>`：Agent 工作流；本地知识查询和网络搜索工具也放在对应功能旁边。
 - `assistant.tool.<功能>`：依赖 MC 业务的单行为 Handler；FTB 原生 API 仍隔离在 `compat.ftb`。
 - `module.builtin.BuiltinTools`：共享工具类型键、输入 MapCodec 与输出 Codec，不执行工具。
-- `data.input` / `data.output` / `data.result` / `data.search`：请求参数、查询结果、业务卡片结果与搜索规划数据。
+- `data.input` / `data.output` / `data.result`：请求参数、查询结果与业务卡片结果；搜索证据类型位于 Assistant Core 的 `search` 包。
 - `data.store`：PlayerData、FileAgentStore、业务回执和 AgentJournalDataStorage；功能自己的存储继续位于 `module.builtin.storage`。
 - `data.database` / `data.prompt`：数据库与知识索引；提示词快照、占位符与 txt reload listener。
 - `speech.quest`：QuestNarration 与 QuestBackgrounds，通过统一模型入口计量。
@@ -54,7 +54,7 @@ flowchart TD
 
 需要合并多个独立定义的入口和业务结果时，使用 MergeableModule<C> 和规范 MergeType。ModuleManager 管理组与真实成员的会话依赖，agent.module.ModuleScope 明确区分全局、定义与组授权，所有调用继续共用 ExecutionContext 预算。汇总语义属于具体业务：商城由 assistant.commerce.ShopInventory 合并 ShopContribution，data.catalog.ShopOffer 保留固定 Holder 或运行时来源，module.builtin.shop.ShopMergeRuntime 提供一套公共工作流；通用卡片渲染器不拼接来源 JSON。详见[模块合并](module-merging-design.md)。
 
-问答继续先查当前玩家/共享知识及授权的 FTB 说明书；仅在查无结果、本次允许联网且搜索模块启用时授权外部工具。授权集合属于单次 ExecutionContext，选择工作流时重置，每次搜索/抓取再次检查。Agent 只提供通用外部工具授权接口，数据库优先和搜索规则由 QuestionModule / WebResearch 实现。
+问答继续先查当前玩家/共享知识及授权的 FTB 说明书；仅在查无结果、搜索模块启用且满足本次联网条件时授权外部工具。授权集合属于单次 ExecutionContext，选择工作流时重置，每次搜索/抓取再次检查。Core 只提供通用外部工具授权接口和搜索执行，数据库优先、是否允许联网及结果卡片由 System 的 QuestionModule / WebResearch 处理。
 
 ## 线程与生命周期
 

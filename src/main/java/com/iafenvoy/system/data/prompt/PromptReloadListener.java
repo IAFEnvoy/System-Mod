@@ -24,7 +24,7 @@ public final class PromptReloadListener extends SimplePreparableReloadListener<S
     private SystemPrompts prompts;
 
     @Override
-    protected SystemPrompts prepare(ResourceManager manager, @NonNull ProfilerFiller profiler) {
+    protected @NonNull SystemPrompts prepare(ResourceManager manager, @NonNull ProfilerFiller profiler) {
         Map<Identifier, Resource> resources = manager.listResources(DIRECTORY, id -> id.getPath().endsWith(".txt"));
         Map<String, String> definitions = new LinkedHashMap<>();
         resources.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
@@ -46,7 +46,7 @@ public final class PromptReloadListener extends SimplePreparableReloadListener<S
     }
 
     @Override
-    protected void apply(SystemPrompts prepared, @NonNull ResourceManager manager, @NonNull ProfilerFiller profiler) {
+    protected void apply(@NonNull SystemPrompts prepared, @NonNull ResourceManager manager, @NonNull ProfilerFiller profiler) {
         this.prompts = prepared;
     }
 

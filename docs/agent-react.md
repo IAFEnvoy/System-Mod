@@ -69,7 +69,7 @@ ReActContext 将本次权限过滤后的工具清单转换为 Chat Completions �
 
 ## 搜索迁移与降级
 
-`WebResearch` 只保留 Search / Fetch 参数、摘要裁剪、已观察 URL 限制、引用复核和卡片构建。旧的 SearchStep 分派和私有 while 循环已删除，SearchObservation 保留为搜索证据。例如某轮将 `web.search` 映射为 `tool_0`，标准响应中的调用为：
+Assistant Core 的 `search.SearchResearch` 负责 Search / Fetch 参数、摘要裁剪、已观察 URL 限制、引用复核和证据降级，`search.SearchObservation` 保存搜索证据，复用 Core 的 ReAct 循环。System 的 `WebResearch` 只提供业务提示词、授权工具调用、失败策略和卡片构建。旧的 SearchStep 分派和私有 while 循环已删除。例如某轮将 `web.search` 映射为 `tool_0`，标准响应中的调用为：
 
 ```json
 {"id":"call_1","type":"function","function":{"name":"tool_0","arguments":"{\"query\":\"短检索词\"}"}}

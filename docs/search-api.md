@@ -70,7 +70,7 @@
 
 ## 独立 ReAct 预算
 
-本地为空且获准后，`WebResearch` 向通用 `agent.react.ReActLoop` 提供 Search / Fetch 工具、独立 ToolContext 和搜索证据，执行模型选择 → 一个工具 → 下一轮紧凑证据。只输出类型化动作与最终答案，不要求模型输出思维过程。第一步需 Search，最后一轮只解码 Answer，整理已有结果。整个 `system:question` 默认最多 **6 轮循环、6 次模型调用、9 次工具调用、20 步、90 秒总期限**；每次模型最多 20 秒，HTTP 最多 15 秒并受剩余总时间约束。工具预算包含 `database.query`、其内部 FTB 查询和本地结果复核；联网循环使用剩余预算，Search 和 Fetch 共用额度。轮数含最终整理，路由只扣模型预算、不扣循环轮数。通用机制与上下文边界见 [ReAct 循环](agent-react.md)。
+本地为空且获准后，System 的 `WebResearch` 将提示词、独立 ToolContext、权限检查和失败策略交给 Assistant Core 的 `SearchResearch`，由通用 `ReActLoop` 执行模型选择 → 一个工具 → 下一轮紧凑证据。只输出类型化动作与最终答案，不要求模型输出思维过程。第一步需 Search，最后一轮只解码 Answer，整理已有结果。整个 `system:question` 默认最多 **6 轮循环、6 次模型调用、9 次工具调用、20 步、90 秒总期限**；每次模型最多 20 秒，HTTP 最多 15 秒并受剩余总时间约束。工具预算包含 `database.query`、其内部 FTB 查询和本地结果复核；联网循环使用剩余预算，Search 和 Fetch 共用额度。轮数含最终整理，路由只扣模型预算、不扣循环轮数。通用机制与上下文边界见 [ReAct 循环](agent-react.md)。
 
 在 `config/system/system-agent.json` 的 `policies` 中按工作流 ID 单独调节，不改变签到、任务等模块。例如：
 
@@ -124,13 +124,13 @@ Search、Fetch 默认均为 **5 元 / 1,000 次成功且有结果的请求**，�
 }
 ```
 
-单价使用十进制字符串，每次请求快照价格并存下费用，精确到十亿分之一元；改价不重算历史。`SearchGateway` 统一记录玩家、Search/Fetch、尝试、成功、计费、未知及费用，最终写入独立世界 SavedData `<存档>/data/system/token_usage.dat`。用量页增加联网面板，管理员可按既有权限查全服；revoke/reset/forget 不清空累计用量。TTS/ASR 保持客户端私有。
+单价使用十进制字符串，每次请求快照价格并存下费用，精确到十亿分之一元；改价不重算历史。Assistant Core 的 `SearchGateway` 仅报告玩家归属、Search/Fetch、成功、计费结果、未知状态和完成时间，每条记录代表一次请求，不读取价格或计算金额。System 的 `AssistantUsage` 在请求开始回调中快照单价，结束回调中计算费用并排队，主线程最终写入独立世界 SavedData `<存档>/data/system/token_usage.dat`。用量页增加联网面板，管理员可按既有权限查全服；revoke/reset/forget 不清空累计用量。TTS/ASR 保持客户端私有。
 
 该金额是估算值，不包含模型 Token、免费额度或账单调整，以供应商实际账单为准。
 
 ## 接口与错误
 
-底层仍提供独立 `SearchProvider` / `DeepSeekSearchClient`，同步调用必须在工作线程。游戏模块应通过 `ExecutionContext.tool` → `SearchGateway` 使用，避免绕过授权、预算和玩家计量。
+底层接口统一位于 Assistant Core 的 `com.iafenvoy.assistant.search`：`SearchProvider` / `DeepSeekSearchClient` 提供协议和请求，`SearchSettings` 验证连接参数，`SelectingSearchProvider` 管理逐请求服务生命周期，`SearchGateway` 报告计量信息，`SearchResearch` 管理搜索证据和整理。DeepSeek 原生联网请求及引用解析位于 Core 的 `model` 包。System 保留配置文件、凭据选择、联网授权、本地优先规则和卡片展示；旧的 `com.iafenvoy.system.search` 与 `data.search` 类型已迁移，扩展需更新导入。同步调用必须在工作线程；游戏模块应通过 `ExecutionContext.tool` → `SearchGateway` 使用，避免绕过授权、预算和玩家计量。
 
 | 错误码 | 含义 |
 | --- | --- |

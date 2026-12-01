@@ -93,7 +93,7 @@ public final class SpaceTransfer {
             int remaining = item.getCount();
             for (ItemStack slot : slots) {
                 if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, item)) continue;
-                int count = Math.min(remaining, Math.max(0, slot.getMaxStackSize() - slot.getCount()));
+                int count = Math.clamp(slot.getMaxStackSize() - slot.getCount(), 0, remaining);
                 slot.grow(count);
                 remaining -= count;
             }

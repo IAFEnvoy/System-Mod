@@ -37,11 +37,16 @@ public final class SystemReAct {
                                   Function<A, R> completion, Function<Failure, R> fallback) throws Exception {
         Set<Failure> failures = Set.copyOf(recoverable);
         return ReActLoop.run(context, answer, answer.schema(), AgentFailure.ITERATION_LIMIT,
-                error -> {
-                    if (!(error instanceof AgentException || error instanceof AssistantException)) return null;
-                    Failure failure = AgentException.failure(error);
-                    return failures.contains(failure) ? failure : null;
-                },
-                TERMINAL_FAILURES::contains, completion, fallback);
+                error -> recoverableFailure(error, failures), SystemReAct::terminalFailure, completion, fallback);
+    }
+
+    public static Failure recoverableFailure(RuntimeException error, Set<? extends Failure> recoverable) {
+        if (!(error instanceof AgentException || error instanceof AssistantException)) return null;
+        Failure failure = AgentException.failure(error);
+        return recoverable.contains(failure) ? failure : null;
+    }
+
+    public static boolean terminalFailure(Failure failure) {
+        return TERMINAL_FAILURES.contains(failure);
     }
 }

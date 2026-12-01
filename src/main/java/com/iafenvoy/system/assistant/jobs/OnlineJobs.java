@@ -66,7 +66,7 @@ public final class OnlineJobs {
         List<OnlineJobRun> runs = context.store().read(context.player(), data -> ModuleData.get(data, OnlineJobsSystemModule.STORAGE).getRuns().stream().filter(run -> !run.claimed()).toList());
         return this.access.read(context, player -> {
             List<PersistHolder<OnlineJobEntry>> entries = this.available().stream().filter(job -> CatalogAccess.visible(player, job.value())).toList();
-            int start = Math.min(Math.max(0, offset), entries.size());
+            int start = Math.clamp(offset, 0, entries.size());
             int end = Math.min(start + 18, entries.size());
             List<PersistHolder<OnlineJobEntry>> page = entries.subList(start, end);
             Map<Identifier, CommerceCatalog.Price> prices = new LinkedHashMap<>();

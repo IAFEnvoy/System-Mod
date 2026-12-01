@@ -1,13 +1,14 @@
 package com.iafenvoy.system.assistant.usage;
 
+import com.iafenvoy.assistant.search.SearchGateway;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
 import com.iafenvoy.system.agent.execution.AgentEngine;
 import com.iafenvoy.system.agent.model.ModelClient;
+import com.iafenvoy.system.config.file.SearchPricingConfig;
 import com.iafenvoy.system.data.usage.TokenUsageSnapshot;
 import com.iafenvoy.system.network.ServerNetworkHandler;
 import com.iafenvoy.system.network.payload.TokenUsageRequestC2SPayload;
-import com.iafenvoy.system.search.SearchGateway;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
@@ -33,8 +34,12 @@ public final class AssistantUsage {
         this.tokenUsage = server.getDataStorage().computeIfAbsent(TokenUsageData.TYPE);
         engine.onModelUsage((player, usage, successful, time) -> this.pendingUsage.add(new UsageRecord(
                 player, this.usageNames.getOrDefault(player, player.toString()), usage, successful, time)));
-        search.onUsage((player, fetch, successful, billable, unknown, nanoYuan, time) -> this.pendingSearch.add(new SearchRecord(
-                player, this.usageNames.getOrDefault(player, player.toString()), fetch, successful, billable, unknown, nanoYuan, time)));
+        search.onUsage((player, operation) -> {
+            boolean fetch = operation == SearchGateway.Operation.FETCH;
+            long price = SearchPricingConfig.INSTANCE.get().nanoYuan(fetch);
+            return usage -> this.pendingSearch.add(new SearchRecord(player, this.usageNames.getOrDefault(player, player.toString()),
+                    fetch, usage.successful(), usage.billable(), usage.unknown(), usage.billable() ? price : 0, usage.time()));
+        });
     }
 
     private record UsageRecord(UUID player, String name, ModelClient.Usage usage, boolean successful, long time) {

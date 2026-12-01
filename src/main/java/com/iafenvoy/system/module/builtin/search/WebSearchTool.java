@@ -1,14 +1,14 @@
 package com.iafenvoy.system.module.builtin.search;
 
+import com.iafenvoy.assistant.search.SearchException;
+import com.iafenvoy.assistant.search.SearchGateway;
+import com.iafenvoy.assistant.search.SearchProvider;
 import com.iafenvoy.assistant.tool.ToolPriority;
 import com.iafenvoy.assistant.tool.ToolRegistry;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
 import com.iafenvoy.system.module.builtin.BuiltinTools;
-import com.iafenvoy.system.search.SearchException;
-import com.iafenvoy.system.search.SearchGateway;
-import com.iafenvoy.system.search.SearchProvider;
 
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;

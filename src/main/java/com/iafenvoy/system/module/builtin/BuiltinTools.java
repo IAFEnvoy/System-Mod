@@ -1,9 +1,9 @@
 package com.iafenvoy.system.module.builtin;
 
+import com.iafenvoy.assistant.search.SearchProvider;
 import com.iafenvoy.assistant.tool.ToolRegistry;
 import com.iafenvoy.system.data.input.*;
 import com.iafenvoy.system.data.output.*;
-import com.iafenvoy.system.search.SearchProvider;
 
 import java.util.List;
 

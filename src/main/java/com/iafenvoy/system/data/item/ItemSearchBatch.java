@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStackTemplate;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,7 @@ public record ItemSearchBatch(String query, int offset, int nextOffset, List<Ite
     public static final int MAX_OFFSET = 1000000;
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemSearchBatch> STREAM_CODEC = new StreamCodec<>() {
         @Override
-        public ItemSearchBatch decode(RegistryFriendlyByteBuf input) {
+        public @NonNull ItemSearchBatch decode(RegistryFriendlyByteBuf input) {
             String query = input.readUtf(128);
             int offset = input.readVarInt(), nextOffset = input.readVarInt(), count = input.readVarInt();
             if (count < 0 || count > MAX_ITEMS) throw new IllegalArgumentException("Too many search candidates");

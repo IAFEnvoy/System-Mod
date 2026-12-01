@@ -48,8 +48,6 @@ public final class ChatActions {
     private static <I, O> ReActTool<I, ChatObservation> bind(ToolContext<ExecutionContext> context, ToolRegistry.Tool<I, O, ExecutionContext> tool) {
         SchemaMapCodec<I> codec = (SchemaMapCodec<I>) tool.type().inputCodec();
         String description = tool.reasoningDescription().isBlank() ? "Read using registered tool " + tool.id() : tool.reasoningDescription();
-        return new ReActTool<I, ChatObservation>(tool.id(), description, codec, codec.schema(),
-                input -> new ChatObservation.Tool(new ToolObservation<>(tool.type(), input, context.call(tool.type(), input))))
-                .withPriority(tool.priority());
+        return new ReActTool<I, ChatObservation>(tool.id(), description, codec, codec.schema(), input -> new ChatObservation.Tool(new ToolObservation<>(tool.type(), input, context.call(tool.type(), input)))).withPriority(tool.priority());
     }
 }

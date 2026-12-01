@@ -125,7 +125,7 @@ public final class AssistantMessages {
             BACK.addLast(parent);
         replacement = replies.getFirst();
         // Extra reply cards follow the replacement without evicting notices that were already waiting.
-        int count = Math.min(replies.size() - 1, Math.max(0, MAX_PENDING - QUEUE.size()));
+        int count = Math.clamp(MAX_PENDING - QUEUE.size(), 0, replies.size() - 1);
         for (int index = count; index > 0; index--) QUEUE.addFirst(replies.get(index));
         stopRecognition();
         stopSpeech();

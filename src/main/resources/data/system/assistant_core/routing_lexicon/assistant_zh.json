@@ -1,5 +1,7 @@
 {
-  "zh": {
+  "scope": "system:assistant",
+  "language": "zh",
+  "concepts": {
     "ignore": [
       "查一下",
       "查看",
@@ -33,7 +35,6 @@
       "有什么",
       "有啥",
       "哪些",
-      "出售",
       "卖",
       "可用",
       "如何使用",
@@ -135,147 +136,37 @@
     ],
     "registryitem": [
       "registryitem"
+    ],
+    "currency": [
+      "系统币",
+      "钱包",
+      "余额"
+    ],
+    "anchor": [
+      "锚点",
+      "传送锚点"
+    ],
+    "collection": [
+      "图鉴",
+      "收藏图鉴"
+    ],
+    "jobs": [
+      "作业",
+      "作业队列",
+      "挂机作业"
+    ],
+    "milestone": [
+      "里程碑",
+      "进度记录"
+    ],
+    "space": [
+      "系统空间",
+      "系统背包"
     ]
   },
-  "en": {
-    "ignore": [
-      "look up",
-      "show",
-      "check",
-      "scan",
-      "open",
-      "browse",
-      "find",
-      "view",
-      "display",
-      "list",
-      "system",
-      "the",
-      "a",
-      "an",
-      "please",
-      "current",
-      "currently",
-      "now",
-      "today",
-      "available",
-      "for",
-      "of",
-      "what",
-      "which",
-      "do",
-      "does",
-      "can",
-      "are",
-      "am",
-      "is",
-      "in",
-      "have",
-      "has",
-      "how to use",
-      "how do i use"
-    ],
-    "self": [
-      "my",
-      "me",
-      "i",
-      "host",
-      "myself"
-    ],
-    "status": [
-      "stats",
-      "status",
-      "overview"
-    ],
-    "health": [
-      "health",
-      "hp"
-    ],
-    "level": [
-      "experience",
-      "level",
-      "xp"
-    ],
-    "location": [
-      "dimension",
-      "location",
-      "coordinates",
-      "position"
-    ],
-    "inbox": [
-      "inbox",
-      "mailbox"
-    ],
-    "daily": [
-      "daily sign-in",
-      "signed in",
-      "sign-in",
-      "check-in"
-    ],
-    "shop": [
-      "shop",
-      "store",
-      "market"
-    ],
-    "buyback": [
-      "buyback",
-      "sell",
-      "sale"
-    ],
-    "reward": [
-      "rewards",
-      "reward",
-      "supplies",
-      "supply"
-    ],
-    "pending": [
-      "pending",
-      "unclaimed",
-      "waiting"
-    ],
-    "help": [
-      "command manual",
-      "capabilities",
-      "capability",
-      "commands",
-      "help"
-    ],
-    "item": [
-      "items",
-      "item"
-    ],
-    "quest": [
-      "quests",
-      "quest"
-    ],
-    "progress": [
-      "progress"
-    ],
-    "offer": [
-      "offers",
-      "offer",
-      "products"
-    ],
-    "price": [
-      "prices",
-      "price",
-      "cost"
-    ],
-    "write": [
-      "sign me in",
-      "perform",
-      "claim",
-      "deliver",
-      "buy",
-      "purchase",
-      "pay",
-      "trade",
-      "give",
-      "settle",
-      "build"
-    ],
-    "registryitem": [
-      "registryitem"
-    ]
+  "weights": {
+    "self": 0.8,
+    "shop": 1.1,
+    "quest": 1.1
   }
 }

@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.signin;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.saturn.util.HolderHelper;
@@ -52,7 +53,8 @@ public final class SignInStatusModule extends AbstractAgentModule<SignInStatusIn
 
     @Override
     public ModuleRouting<SignInStatusInput> routing() {
-        return ModuleRouting.<SignInStatusInput>defaults().button(_ -> SignInStatusInput.INSTANCE)
+        return ModuleRouting.<SignInStatusInput>defaults()
+                .directive(DirectiveRouting.literal(SignInStatusInput.INSTANCE, List.of("签到状态", "签到记录", "每日签到状态"), List.of("sign-in status", "daily sign-in status", "check-in status"))).button(_ -> SignInStatusInput.INSTANCE)
                 .command(AgentCommand.literal(SignInStatusInput.INSTANCE, "signin_status", "签到状态"))
                 .semantic(RoutingProfile.read(_ -> SignInStatusInput.INSTANCE,
                         List.of("我今天签到了吗", "查看签到状态", "看一下签到状态和补给"),

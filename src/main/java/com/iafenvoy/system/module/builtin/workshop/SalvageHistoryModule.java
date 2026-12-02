@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.workshop;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.system.agent.SystemResults;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
@@ -23,7 +24,8 @@ public final class SalvageHistoryModule extends AbstractAgentModule<SalvageHisto
 
     @Override
     public ModuleRouting<SalvageHistoryInput> routing() {
-        return ModuleRouting.<SalvageHistoryInput>defaults().button(args -> new SalvageHistoryInput(args.number(0, "offset")))
+        return ModuleRouting.<SalvageHistoryInput>defaults()
+                .directive(DirectiveRouting.literal(new SalvageHistoryInput(0), List.of("分解记录", "装备分解记录"), List.of("salvage history", "equipment salvage history"))).button(args -> new SalvageHistoryInput(args.number(0, "offset")))
                 .command(AgentCommand.literal(new SalvageHistoryInput(0), "salvage_history", "分解记录"));
     }
 

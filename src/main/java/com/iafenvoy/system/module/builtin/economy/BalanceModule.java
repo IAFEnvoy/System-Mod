@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.economy;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -23,7 +24,8 @@ public final class BalanceModule extends AbstractAgentModule<BalanceInput> {
 
     @Override
     public ModuleRouting<BalanceInput> routing() {
-        return ModuleRouting.<BalanceInput>defaults().button(_ -> BalanceInput.INSTANCE)
+        return ModuleRouting.<BalanceInput>defaults()
+                .directive(DirectiveRouting.literal(BalanceInput.INSTANCE, List.of("钱包", "余额", "系统币余额"), List.of("wallet", "balance", "coin balance"))).button(_ -> BalanceInput.INSTANCE)
                 .command(AgentCommand.literal(BalanceInput.INSTANCE, "balance", "wallet", "余额", "钱包"))
                 .semantic(RoutingProfile.read(_ -> BalanceInput.INSTANCE,
                                 List.of("查看我的系统币余额", "我还有多少系统币", "打开我的钱包"),

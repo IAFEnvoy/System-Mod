@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.space;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -32,6 +33,7 @@ public final class SpaceModule extends AbstractAgentModule<SpaceInput> {
     @Override
     public ModuleRouting<SpaceInput> routing() {
         return ModuleRouting.<SpaceInput>defaults()
+                .directive(DirectiveRouting.literal(SpaceInput.INSTANCE, List.of("系统空间", "系统背包", "收件箱", "奖励箱"), List.of("system space", "system storage", "inbox", "reward inbox")))
                 .button(_ -> SpaceInput.INSTANCE)
                 .command(AgentCommand.literal(SpaceInput.INSTANCE, "space", "系统空间", "inbox", "收件箱", "系统背包"))
                 .semantic(RoutingProfile.read(_ -> SpaceInput.INSTANCE,

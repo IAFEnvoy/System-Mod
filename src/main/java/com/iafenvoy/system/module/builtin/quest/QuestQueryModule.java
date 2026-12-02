@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.quest;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -14,6 +15,7 @@ import com.iafenvoy.system.data.input.QuestQueryInput;
 import com.iafenvoy.system.data.output.QuestBriefOutput;
 import com.iafenvoy.system.data.result.QuestList;
 import com.iafenvoy.system.module.builtin.BuiltinTools;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +31,12 @@ public final class QuestQueryModule extends AbstractAgentModule<QuestQueryInput>
     @Override
     public ModuleRouting<QuestQueryInput> routing() {
         return ModuleRouting.<QuestQueryInput>defaults()
+                .directive(DirectiveRouting.literal(new QuestQueryInput("", QuestQueryInput.View.ACTIVE), List.of("任务", "任务列表", "任务进度", "当前任务", "可用任务"), List.of("quests", "quest list", "quest progress", "available quests")))
+                .directive(DirectiveRouting.query(QuestQueryInput.CODEC, text -> new QuestQueryInput(text, QuestQueryInput.View.ACTIVE), List.of("任务", "任务列表"), List.of("quests", "quest list")))
+                .directive(DirectiveRouting.literal(Identifier.parse("system:claimable_quests"), new QuestQueryInput("", QuestQueryInput.View.CLAIMABLE),
+                        List.of("可领奖任务", "可领奖励任务"), List.of("claimable quests", "unclaimed quest rewards")))
+                .directive(DirectiveRouting.literal(Identifier.parse("system:submittable_quests"), new QuestQueryInput("", QuestQueryInput.View.SUBMITTABLE),
+                        List.of("可提交任务", "可勾选任务", "可以提交的任务"), List.of("submittable quests", "checkable quests")))
                 .button(a -> new QuestQueryInput(a.text("query"), QuestQueryInput.View.parse(a.text("view"))))
                 .command(AgentCommand.argument("[query]", text -> new QuestQueryInput(text, QuestQueryInput.View.ACTIVE), "quests", "任务"))
                 .command(AgentCommand.literal(new QuestQueryInput("system:commission#*", QuestQueryInput.View.ACTIVE), "commissions", "委托"))

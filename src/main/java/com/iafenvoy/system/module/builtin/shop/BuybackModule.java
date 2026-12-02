@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.shop;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
@@ -28,6 +29,8 @@ public final class BuybackModule extends AbstractAgentModule<BuybackQueryInput> 
     @Override
     public ModuleRouting<BuybackQueryInput> routing() {
         return ModuleRouting.<BuybackQueryInput>defaults()
+                .directive(DirectiveRouting.literal(new BuybackQueryInput("", 0), List.of("收购", "收购列表", "物品收购", "收购价格"), List.of("buybacks", "buyback", "item buybacks", "buyback prices")))
+                .directive(DirectiveRouting.query(BuybackQueryInput.CODEC, text -> new BuybackQueryInput(text, 0), List.of("收购", "物品收购"), List.of("buyback", "buybacks")))
                 .button(a -> new BuybackQueryInput(a.text("query"), a.number(0, "offset"), a.optional("search_ref")))
                 .command(AgentCommand.argument("[query]", text -> new BuybackQueryInput(text, 0), "buyback", "收购"))
                 .semantic(RoutingProfile.read(text -> new BuybackQueryInput("", 0),

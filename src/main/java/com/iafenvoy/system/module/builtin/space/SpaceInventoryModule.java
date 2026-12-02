@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.space;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -24,7 +25,8 @@ public final class SpaceInventoryModule extends AbstractAgentModule<SpaceInvento
 
     @Override
     public ModuleRouting<SpaceInventoryInput> routing() {
-        return ModuleRouting.<SpaceInventoryInput>defaults().button(_ -> SpaceInventoryInput.INSTANCE)
+        return ModuleRouting.<SpaceInventoryInput>defaults()
+                .directive(DirectiveRouting.literal(SpaceInventoryInput.INSTANCE, List.of("存入物品列表", "空间存入列表"), List.of("space deposit list", "inventory deposit list"))).button(_ -> SpaceInventoryInput.INSTANCE)
                 .command(AgentCommand.literal(SpaceInventoryInput.INSTANCE, "space_inventory", "存入物品"))
                 .semantic(RoutingProfile.read(_ -> SpaceInventoryInput.INSTANCE, List.of("选择物品存入系统空间", "打开存入物品列表"),
                         List.of("Choose inventory items to deposit", "Open the space deposit list")));

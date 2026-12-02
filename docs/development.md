@@ -29,7 +29,7 @@ System 的 `SystemServices.TTS` 和 `SystemServices.ASR` 指向 Assistant Core �
 | Gson | 2.13.2；主项目直接声明依赖，Minecraft 提供运行时类 |
 | FTB Quests / Library / Teams | 26.1.2.8 / 26.1.2.9 / 26.1.2.4，可选 compileOnly |
 | LangChain4J | 已移除；使用 JDK HTTP 网关 |
-| 本地意图路由 | `lexical-tfidf-v1`，JDK + 已有 Gson；无新增第三方依赖、native 或模型文件 |
+| 本地意图路由 | `directive-lexical-tfidf-v2`，组合语法 + 参数契约 + TF-IDF；JDK + 已有 Gson，无新增第三方依赖、native 或模型文件 |
 | 产物体积上限 | 完整 System JAR 不超过 10,000,000 字节，`jar` 任务强制检查 |
 
 AUI 1.2.9 将布局状态从 `RenderElement` 拆到 `LayoutState`。卡片折叠与分页刷新通过 `Element.getLayout().invalidateLayoutSubtree()` 使布局失效，再由 `AssistantPages.commit` 提交更新。
@@ -122,7 +122,7 @@ SystemDataPackRegistries 通过 DataPackRegistryEvent 同时登记 system:system
 
 `ConfigReloader` 在资源重载时调用 `reloadAll()`，客户端/服务端 tick 与关闭事件调用 `saveAll()`，只保存有标记的配置。检查标记、保存及加载使用同一实例锁；保存失败恢复标记以便重试，重载前先保存已提交的改动。所有生效配置从对应 `config.file.XxxConfig.INSTANCE.get()` 直接读取；引擎、路由、模型客户端和成就桥接不缓存配置对象，构造函数也不传递全局配置，删除 `settings()` 转发链。
 
-助手输入框的设置指令为 `/settings`，执行与补全共享各 `ClientModule` 贡献的本地指令表，仅在系统界面输入，不注册原版游戏命令。打开设置保留原页面与草稿，不发送服务端命令或模型请求。设置控件在 input/change/开关操作时提交本页配置，本地配置先 `INSTANCE.set(next)` 标记修改，再立即 `save()`；服务端偏好沿用请求及确认流程。TTS / ASR 允许先保存不完整凭据，完整参数在试听、合成或开始识别时校验；非法音量保留原值并提示错误，其他设置仍保存。语音页没有 JSON 导入、重新加载或手动保存按钮。TTS 队列只存文本和会话，启动播报时读取配置；模型与语音请求发出后保留该次调用的报文、供应商和计量信息，不因配置变化改写在途请求。模型连接地址、鉴权和请求体在配置实例锁内一起读取，网络请求在锁外执行。路由阈值、缓存容量和新条目 TTL 按当前配置读取；已生成的词法索引和模型并发信号量仍在启动时构建，修改索引例句、索引语言或并发容量后需重启。
+助手输入框的设置指令为 `/settings`，执行与补全共享各 `ClientModule` 贡献的本地指令表，仅在系统界面输入，不注册原版游戏命令。打开设置保留原页面与草稿，不发送服务端命令或模型请求。设置控件在 input/change/开关操作时提交本页配置，本地配置先 `INSTANCE.set(next)` 标记修改，再立即 `save()`；服务端偏好沿用请求及确认流程。TTS / ASR 允许先保存不完整凭据，完整参数在试听、合成或开始识别时校验；非法音量保留原值并提示错误，其他设置仍保存。语音页没有 JSON 导入、重新加载或手动保存按钮。TTS 队列只存文本和会话，启动播报时读取配置；模型与语音请求发出后保留该次调用的报文、供应商和计量信息，不因配置变化改写在途请求。模型连接地址、鉴权和请求体在配置实例锁内一起读取，网络请求在锁外执行。路由阈值、缓存容量和新条目 TTL 按当前配置读取；词法索引和组合语法在成功资源重载后一起替换，修改例句、语言和词表无需重启；模型并发信号量仍在启动时构建，修改并发容量后需重启。
 
 `ConfigInstance.getConfigFolder()` 提供所有配置共用的根目录，配置实例和 TTS 缓存分别在其下拼接文件名及固定 `tts-cache` 子目录，不再维护额外的 `SystemConfig` 路径工具。
 
@@ -181,7 +181,7 @@ Assistant Core 管理 Agent 请求、响应及连接代次。System 通过自己
 - `ConversationService` 负责历史读取、清空和偏好修改，不重复实现执行或队列逻辑。
 - `QuestNarration` 管理只读任务口播、短期同玩家并发约束、模型整理片段缓存及同批合并，不占用主聊天、不创建对话记录。`QuestBackgrounds` 按任务唯一 ID、语言和内容指纹持久化背景分类与文案（含无背景），使用共享数据库的 `system:quest_backgrounds` 表，不含玩家进度。FTB 的 `FtbQuestSpeech` 只提供主线程定义快照；卡片同步返回已有结构化段落，缓存未就绪时后台整理供后续卡片使用，不阻塞通知或重播当前消息；读取源复核当前权限，模型预算与客户端 session 边界见[语音合成](tts.md)。
 - `TaskExecutor` 统一有界调度、队列满错误、关闭和 Future 收尾；关闭后未执行的任务也得到 `CANCELLED`。
-- `HybridRouter` 只编排结构化调用 → 指令注册表 → 本地语义/缓存 → 一次模型回退。每个模块通过 `ModuleRouting<I>` 提供自己的指令、例句、参数提取和可选只读快捷入口。
+- Core 的 `HybridRouter` 编排结构化调用 → 指令注册表/明确解析器 → 组合语法与参数契约 → 精确缓存/词法相似度 → 一次模型回退。每个模块通过 `ModuleRouting<I>` 提供自己的指令、DirectiveRouting、例句、参数提取和可选只读快捷入口。
 - `ExecutionContext` 是执行权限、预算、模型与工具调用的共同入口。Module 组合流程，Tool 每次只执行一个行为。
 
 `engine.start()` 校验模块策略和事件引用，随后冻结模块、工具、指令和语义注册信息。扩展必须在 `AssistantRegistrationEvent` 中完成注册；当前不支持运行中增删模块。管理员生命周期指令与客户端界面操作各留在对应端，Agent 能力通过统一注册表调用。模块命令只在系统输入框中解析，原版 `/system` 不转发任意文本，也不装配 Agent 节点。助手输入框通过状态快照取得候选，参数补全由专用 command_suggestions 请求读取私有 Agent 指令树，不需要为扩展修改客户端指令表。详细扩展示例见 [Agent 运行结构](agent-runtime.md)。
@@ -382,11 +382,11 @@ AssistantServer 统一拥有 AgentDatabases：`<存档>/system/database/shared.d
 
 ## 当前语义增强与其余限制
 
-本地路由已改为纯 Java 词法匹配，默认新配置 ENFORCE；已有配置的 OFF 保留。使用少量领域同义词、字词及相邻特征、TF-IDF 余弦相似度与覆盖率，没有模型运行库、外部词典或向量服务。低分、小分差、缺参数、陌生主题、复杂表达或不可用时调用配置的模型服务。profile 显式声明、模块工具声明和执行层共同限制只读直达，`RouteSource` 区分结构化、指令、本地匹配、精确缓存、LLM 和事件，自动路由不会绕过商城确认。详见 [轻量本地意图路由](semantic-routing.md) 与 [选型依据和后续计划](semantic-routing-plan.md)。
+本地路由由 Core 的组合语法、参数契约和纯 Java 词法匹配构成，默认新配置 ENFORCE；已有配置的 OFF 保留。18 个只读查询模块已声明 DirectiveRouting，词典、概念权重和中英语法使用 `data/system/assistant_core/routing_lexicon` 与 `routing_grammar`，scope 为 `system:assistant`。语法按当前请求绑定参数并验证完整文本，歧义或解析限额不会转成模糊自动执行；未命中语法时保留少量领域同义词、字词及相邻特征、TF-IDF 余弦相似度与覆盖率。没有模型运行库、外部词典或向量服务。不确定时依所选模式调用模型或返回选项卡。注册声明、模块工具声明和执行层共同限制只读直达，自动路由不会绕过商城确认。详见 [轻量本地意图路由](semantic-routing.md) 与 [选型依据和后续计划](semantic-routing-plan.md)。
 
 执行成功的部分 LLM 只读意图可按玩家短期精确缓存，只保存模块 ID，当前参数仍重新解析，动态数据每次查询。JDK 有界 LRU/TTL 替代 Caffeine，关闭保存不读写此缓存。语言从 Minecraft `player.clientInformation().language()` 读取，执行上下文冻结后为每次模型调用注入 `requestContext.playerLanguage`。清空记忆、偏好变化、撤销与掉线清理对应缓存作用域，旧任务不得回填。旧 ONNX 字段和阈值不再读取，也不再需要模型目录或 JVM native 参数。
 
-本地索引只在启动时由可信 profile 和服务端补充例句建立，查询在原有交互工作线程执行，不增加 native 线程池或网络请求。模块、词表、例句和索引语言变动后正常重启；模式、匹配阈值、缓存容量和新条目 TTL 直接读取配置实例。全量大小检查覆盖 System 内嵌资源及库，Minecraft、NeoForge 和原有 UI 依赖另计。
+本地索引由可信模块声明和服务端数据包构建，查询在原有交互工作线程执行，不增加 native 线程池或网络请求。词表、语法、例句、索引语言及启动时 OFF 的切换支持 `/reload`，成功安装资源后一起替换不可变索引快照并隔离旧版缓存；模块注册变化仍需重启。模式、匹配阈值、缓存容量和新条目 TTL 直接读取配置实例。全量大小检查覆盖 System 内嵌资源及库，Minecraft、NeoForge 和原有 UI 依赖另计。
 
 原设计稿是目标，不应把所有章节都当作已经实现。当前未包含：完整配方/整合包加工链规划、任意他人私有资料查询、多助手/多会话、模型摘要、逐模块可配置公平权重/重试、模型供应商故障熔断、事件热重载、数据库迁移、严格一次背包交付、完整观测后端与 MCP 端点。通用的有界只读工具循环已实现，见 [ReAct 循环](agent-react.md)。
 

@@ -32,7 +32,7 @@ Agent 根包保留 `AgentResult`、`AgentException`、`AgentFailure`、`AgentLif
 3. 绑定指令参数解析器、语义样例和参数提取器，不再重复填写模块 ID。
 4. 记录模型可见性和只读快捷入口，供模型目录、澄清提示与帮助使用。
 
-`engine.start()` 校验策略和事件引用，冻结注册表并建立语义索引。启动后禁止继续注册工具、模块或 profile。未安装的可选模块不注册，因此不会出现在指令、帮助、补全、语义可执行候选或模型目录中。
+`engine.start()` 校验策略和事件引用，冻结注册表并建立语义索引。启动后禁止继续注册工具、模块、profile 或 DirectiveRouting；词表、概念权重、语法和配置例句支持 `/reload` 替换快照。未安装的可选模块不注册，因此不会出现在指令、帮助、补全、语义可执行候选或模型目录中。
 
 纯服务端 `ToolModule` 由 ModuleManager 先安装到引擎 ToolRegistry，保留所属功能 ID；不注册工作流或玩家入口。消费方用 `ModuleContext.tool(type)` 取得共享工具实例并加入工作流白名单；`ExecutionContext.tool` 在原有预算、事件和写入检查之外，检查导出工具所属功能是否对当前玩家启用。具体模型规划由工作流负责，纯工具不会成为意图路由目标。
 

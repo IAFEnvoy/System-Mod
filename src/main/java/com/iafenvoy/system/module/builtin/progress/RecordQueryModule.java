@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.progress;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -23,7 +24,8 @@ public final class RecordQueryModule extends AbstractAgentModule<RecordQueryInpu
 
     @Override
     public ModuleRouting<RecordQueryInput> routing() {
-        return ModuleRouting.<RecordQueryInput>defaults().button(a -> new RecordQueryInput(a.number(0, "offset")))
+        return ModuleRouting.<RecordQueryInput>defaults()
+                .directive(DirectiveRouting.literal(new RecordQueryInput(0), List.of("里程碑", "里程碑奖励", "进度记录", "任务积分奖励"), List.of("milestones", "milestone rewards", "progress records", "quest point rewards"))).button(a -> new RecordQueryInput(a.number(0, "offset")))
                 .command(AgentCommand.literal(new RecordQueryInput(0), "records", "里程碑", "进度奖励"))
                 .semantic(RoutingProfile.read(_ -> new RecordQueryInput(0), List.of("查看里程碑奖励", "查看任务积分奖励", "我的进度记录"), List.of("Show earned milestone rewards", "My progress records", "Claimable quest points")));
     }

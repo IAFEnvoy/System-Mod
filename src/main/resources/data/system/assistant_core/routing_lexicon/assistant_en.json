@@ -1,0 +1,176 @@
+{
+  "scope": "system:assistant",
+  "language": "en",
+  "concepts": {
+    "ignore": [
+      "look up",
+      "show",
+      "check",
+      "scan",
+      "open",
+      "browse",
+      "find",
+      "view",
+      "display",
+      "list",
+      "system",
+      "the",
+      "a",
+      "an",
+      "please",
+      "current",
+      "currently",
+      "now",
+      "today",
+      "available",
+      "for",
+      "of",
+      "what",
+      "which",
+      "do",
+      "does",
+      "can",
+      "are",
+      "am",
+      "is",
+      "in",
+      "have",
+      "has",
+      "how to use",
+      "how do i use"
+    ],
+    "self": [
+      "my",
+      "me",
+      "i",
+      "host",
+      "myself"
+    ],
+    "status": [
+      "stats",
+      "status",
+      "overview"
+    ],
+    "health": [
+      "health",
+      "hp"
+    ],
+    "level": [
+      "experience",
+      "level",
+      "xp"
+    ],
+    "location": [
+      "dimension",
+      "location",
+      "coordinates",
+      "position"
+    ],
+    "inbox": [
+      "inbox",
+      "mailbox"
+    ],
+    "daily": [
+      "daily sign-in",
+      "signed in",
+      "sign-in",
+      "check-in"
+    ],
+    "shop": [
+      "shop",
+      "store",
+      "market"
+    ],
+    "buyback": [
+      "buyback",
+      "sell",
+      "sale"
+    ],
+    "reward": [
+      "rewards",
+      "reward",
+      "supplies",
+      "supply"
+    ],
+    "pending": [
+      "pending",
+      "unclaimed",
+      "waiting"
+    ],
+    "help": [
+      "command manual",
+      "capabilities",
+      "capability",
+      "commands",
+      "help"
+    ],
+    "item": [
+      "items",
+      "item"
+    ],
+    "quest": [
+      "quests",
+      "quest"
+    ],
+    "progress": [
+      "progress"
+    ],
+    "offer": [
+      "offers",
+      "offer",
+      "products"
+    ],
+    "price": [
+      "prices",
+      "price",
+      "cost"
+    ],
+    "write": [
+      "sign me in",
+      "perform",
+      "claim",
+      "deliver",
+      "buy",
+      "purchase",
+      "pay",
+      "trade",
+      "give",
+      "settle",
+      "build"
+    ],
+    "registryitem": [
+      "registryitem"
+    ],
+    "currency": [
+      "system coins",
+      "wallet",
+      "balance"
+    ],
+    "anchor": [
+      "anchors",
+      "waypoints"
+    ],
+    "collection": [
+      "collection",
+      "compendium"
+    ],
+    "jobs": [
+      "jobs",
+      "job queue",
+      "online jobs"
+    ],
+    "milestone": [
+      "milestones",
+      "progress records"
+    ],
+    "space": [
+      "system space",
+      "system storage"
+    ]
+  },
+  "weights": {
+    "self": 0.8,
+    "shop": 1.1,
+    "quest": 1.1
+  }
+}

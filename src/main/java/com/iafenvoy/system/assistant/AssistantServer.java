@@ -4,6 +4,8 @@ import com.iafenvoy.assistant.chat.AiAccess;
 import com.iafenvoy.assistant.chat.AiAccessData;
 import com.iafenvoy.assistant.command.AiManagementCommands;
 import com.iafenvoy.assistant.execution.AgentLifecycle;
+import com.iafenvoy.assistant.routing.RoutingGrammar;
+import com.iafenvoy.assistant.routing.RoutingLexicon;
 import com.iafenvoy.assistant.search.SearchGateway;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.AgentEngine;
@@ -57,6 +59,7 @@ import java.util.*;
  */
 @EventBusSubscriber
 public final class AssistantServer implements AiManagementCommands.Host {
+    private static final Identifier ROUTING_SCOPE = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "assistant");
     private static final SavedDataType<AiAccessData> AI_ACCESS =
             AiAccessData.type(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "ai_access"));
 
@@ -214,6 +217,7 @@ public final class AssistantServer implements AiManagementCommands.Host {
         // Publish only the listener retained by successfully installed server resources.
         String emotions = EmotionDefinition.catalogue(this.server.registryAccess().lookupOrThrow(SystemResourceKeys.EMOTION));
         this.engine.prompts(listener.prompts().withVariables(Map.of("emotion_catalog", emotions)));
+        this.engine.routing(RoutingLexicon.forScope(this.server, ROUTING_SCOPE), RoutingGrammar.forScope(this.server, ROUTING_SCOPE));
         this.promptListener = listener;
     }
 

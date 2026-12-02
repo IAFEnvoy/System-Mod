@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.lottery;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.saturn.util.HolderHelper;
@@ -43,6 +44,8 @@ public final class LotteryModule extends AbstractAgentModule<LotteryQueryInput> 
     @Override
     public ModuleRouting<LotteryQueryInput> routing() {
         return ModuleRouting.<LotteryQueryInput>defaults()
+                .directive(DirectiveRouting.literal(new LotteryQueryInput("", 0), List.of("抽奖", "奖池", "抽奖界面", "奖池列表"), List.of("lottery", "prize pools", "lottery pools")))
+                .directive(DirectiveRouting.query(LotteryQueryInput.CODEC, text -> new LotteryQueryInput(text, 0), List.of("奖池", "抽奖"), List.of("lottery", "prize pools")))
                 .button(a -> new LotteryQueryInput(a.text("query"), a.number(0, "offset"), a.number(0, "item_offset"), a.optional("search_ref")))
                 .command(AgentCommand.argument("[query]", text -> new LotteryQueryInput(text, 0), "lottery", "抽奖"))
                 .semantic(RoutingProfile.read(text -> new LotteryQueryInput("", 0),

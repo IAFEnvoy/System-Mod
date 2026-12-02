@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.anchor;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -24,7 +25,8 @@ public final class AnchorListModule extends AbstractAgentModule<AnchorListInput>
 
     @Override
     public ModuleRouting<AnchorListInput> routing() {
-        return ModuleRouting.<AnchorListInput>defaults().button(_ -> AnchorListInput.INSTANCE)
+        return ModuleRouting.<AnchorListInput>defaults()
+                .directive(DirectiveRouting.literal(AnchorListInput.INSTANCE, List.of("锚点", "传送锚点", "锚点列表", "传送锚点列表"), List.of("anchors", "teleport anchors", "waypoints", "saved waypoints"))).button(_ -> AnchorListInput.INSTANCE)
                 .command(AgentCommand.literal(AnchorListInput.INSTANCE, "anchors", "锚点", "传送锚点列表"))
                 .semantic(RoutingProfile.read(_ -> AnchorListInput.INSTANCE,
                         List.of("查看传送锚点", "我的锚点列表", "还有几个锚点位置"),

@@ -1,0 +1,181 @@
+{
+  "scope": "system:assistant",
+  "language": "zh",
+  "phrases": [
+    {
+      "pattern": [
+        "请"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "麻烦"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "帮我"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "替我"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "给我"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "我想"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "我想要"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "我要"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "现在"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "今天"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "当前"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "我的"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "查看"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "查询"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "查一下"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "查查"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "搜索"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "打开"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "显示"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "列出"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "看看"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "查找"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "检测"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "<query@query>"
+      ],
+      "phase": 1
+    },
+    {
+      "pattern": [
+        "<query@query>",
+        "的"
+      ],
+      "phase": 1
+    },
+    {
+      "pattern": [
+        "一下"
+      ],
+      "phase": 2
+    },
+    {
+      "pattern": [
+        "吧"
+      ],
+      "phase": 2
+    },
+    {
+      "pattern": [
+        "呢"
+      ],
+      "phase": 2
+    },
+    {
+      "pattern": [
+        "吗"
+      ],
+      "phase": 2
+    }
+  ]
+}

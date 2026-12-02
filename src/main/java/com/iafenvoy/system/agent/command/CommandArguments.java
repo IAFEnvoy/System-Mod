@@ -18,4 +18,13 @@ public final class CommandArguments {
         String id = matcher.group(1);
         return matcher.find() ? null : id;
     }
+
+    /**
+     * Grammar separators and courtesy suffixes are not part of a named query.
+     */
+    public static String localQuery(String text) {
+        return text.strip().replaceFirst("^(?:for|of)\\s+", "")
+                .replaceFirst("\\s+please$", "").replaceFirst("(?:一下|吧|呢|吗)$", "")
+                .replaceFirst("的$", "").strip();
+    }
 }

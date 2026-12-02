@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.collection;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -24,6 +25,8 @@ public final class CollectionQueryModule extends AbstractAgentModule<CollectionQ
     @Override
     public ModuleRouting<CollectionQueryInput> routing() {
         return ModuleRouting.<CollectionQueryInput>defaults()
+                .directive(DirectiveRouting.literal(new CollectionQueryInput("", 0), List.of("图鉴", "收藏", "收藏图鉴", "物品收藏"), List.of("collection", "compendium", "collection compendium", "item collection")))
+                .directive(DirectiveRouting.query(CollectionQueryInput.CODEC, text -> new CollectionQueryInput(text, 0), List.of("图鉴", "收藏图鉴"), List.of("collection", "compendium")))
                 .button(a -> new CollectionQueryInput(a.text("collection"), a.number(0, "offset")))
                 .command(AgentCommand.argument("[collection]", value -> new CollectionQueryInput(value, 0), "collection", "图鉴", "收藏"))
                 .semantic(RoutingProfile.read(_ -> new CollectionQueryInput("", 0), List.of("查看收藏图鉴", "我的物品收藏"), List.of("Show my collection compendium", "My item collection")));

@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.player;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -28,6 +29,7 @@ public final class PlayerQueryModule extends AbstractAgentModule<PlayerQueryInpu
     @Override
     public ModuleRouting<PlayerQueryInput> routing() {
         return ModuleRouting.<PlayerQueryInput>defaults()
+                .directive(DirectiveRouting.literal(PlayerQueryInput.INSTANCE, List.of("状态", "玩家状态", "宿主状态", "血量", "生命值", "等级", "经验", "坐标", "位置", "维度"), List.of("player status", "stats", "status", "health", "level", "experience", "coordinates", "location", "dimension")))
                 .button(_ -> PlayerQueryInput.INSTANCE)
                 .command(AgentCommand.literal(PlayerQueryInput.INSTANCE, "player", "状态", "玩家"))
                 .semantic(RoutingProfile.read(text -> PlayerQueryInput.INSTANCE,

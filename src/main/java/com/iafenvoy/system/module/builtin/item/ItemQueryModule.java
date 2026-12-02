@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.item;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -28,6 +29,7 @@ public final class ItemQueryModule extends AbstractAgentModule<ItemQueryInput> {
     @Override
     public ModuleRouting<ItemQueryInput> routing() {
         return ModuleRouting.<ItemQueryInput>defaults()
+                .directive(DirectiveRouting.query(ItemQueryInput.CODEC, text -> new ItemQueryInput(text, 0), List.of("物品", "物品信息", "道具"), List.of("item", "items", "item information")))
                 .button(a -> new ItemQueryInput(a.text("query"), a.number(0, "offset"), a.optional("search_ref"),
                         a.optional("selected").map(Integer::parseInt)))
                 .command(AgentCommand.argument("<query>", text -> new ItemQueryInput(text, 0), "item", "物品"))

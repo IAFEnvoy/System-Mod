@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.item;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -40,6 +41,14 @@ public final class ItemSourceQueryModule extends AbstractAgentModule<ItemSourceQ
     @Override
     public ModuleRouting<ItemSourceQueryInput> routing() {
         return ModuleRouting.<ItemSourceQueryInput>defaults()
+                .directive(DirectiveRouting.query(ItemSourceQueryInput.CODEC, ItemSourceQueryInput::parse,
+                        List.of("物品来源", "获取方法", "获取途径"), List.of("item sources", "sources")))
+                .directive(DirectiveRouting.query(Identifier.parse("system:item_recipe"), text -> new ItemSourceQueryInput(text, "recipe"),
+                        List.of("配方", "合成表"), List.of("recipes", "recipe", "crafting recipes")))
+                .directive(DirectiveRouting.query(Identifier.parse("system:item_loot"), text -> new ItemSourceQueryInput(text, "loot"),
+                        List.of("掉落", "战利品"), List.of("loot", "loot tables", "item drops")))
+                .directive(DirectiveRouting.query(Identifier.parse("system:item_tags"), text -> new ItemSourceQueryInput(text, "tag"),
+                        List.of("物品标签", "标签"), List.of("item tags", "tags")))
                 // Item cards carry the registry ID, so the row never needs the player to retype it.
                 .button(arguments -> new ItemSourceQueryInput(arguments.required("item_id"), arguments.text("scope"),
                         arguments.number(0, "offset"), arguments.optional("search_ref")))

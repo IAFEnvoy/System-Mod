@@ -18,6 +18,7 @@ import com.iafenvoy.assistant.util.CodecIO;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
+import com.iafenvoy.system.agent.command.CommandArguments;
 import com.iafenvoy.system.agent.model.ModelClient;
 import com.iafenvoy.system.config.file.AgentConfig;
 import com.iafenvoy.system.data.card.CardUpdate;
@@ -154,6 +155,13 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
     @Override
     public String language() {
         return this.language;
+    }
+
+    @Override
+    public List<String> resolveRoutingField(String type, String text) {
+        if (!type.equals("query")) return HybridRouter.Context.super.resolveRoutingField(type, text);
+        String value = CommandArguments.localQuery(text);
+        return value.isEmpty() ? List.of() : List.of(value);
     }
 
     public String prompt(String id) {

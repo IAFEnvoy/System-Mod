@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.quest;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.assistant.tool.ToolRegistry;
@@ -28,6 +29,7 @@ public final class QuestGuideModule extends AbstractAgentModule<QuestGuideInput>
     @Override
     public ModuleRouting<QuestGuideInput> routing() {
         return ModuleRouting.<QuestGuideInput>defaults()
+                .directive(DirectiveRouting.query(QuestGuideInput.CODEC, QuestGuideInput::new, List.of("说明书", "本地指南", "任务说明书", "整合包指南"), List.of("manual", "local manual", "quest guide", "modpack guide")))
                 .button(a -> new QuestGuideInput(a.required("query")))
                 .command(AgentCommand.argument("<query>", QuestGuideInput::new, "guide", "说明书", "查说明"))
                 .semantic(RoutingProfile.read(QuestGuideInput::new,

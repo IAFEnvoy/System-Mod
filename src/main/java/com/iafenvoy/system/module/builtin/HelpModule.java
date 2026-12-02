@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.assistant.command.AgentCommand;
 import com.iafenvoy.assistant.execution.ExecutionPolicy;
+import com.iafenvoy.assistant.routing.DirectiveRouting;
 import com.iafenvoy.assistant.routing.ModuleRouting;
 import com.iafenvoy.assistant.routing.RoutingProfile;
 import com.iafenvoy.system.agent.SystemResults;
@@ -26,6 +27,7 @@ public final class HelpModule extends AbstractAgentModule<HelpInput> {
     @Override
     public ModuleRouting<HelpInput> routing() {
         return ModuleRouting.<HelpInput>defaults()
+                .directive(DirectiveRouting.literal(HelpInput.INSTANCE, List.of("帮助", "功能", "系统功能", "指令手册", "操作手册"), List.of("help", "capabilities", "command manual", "available capabilities")))
                 .button(_ -> HelpInput.INSTANCE)
                 .command(AgentCommand.literal(HelpInput.INSTANCE, "help", "帮助"))
                 .semantic(RoutingProfile.read(_ -> HelpInput.INSTANCE,

@@ -1,0 +1,116 @@
+{
+  "scope": "system:assistant",
+  "language": "en",
+  "phrases": [
+    {
+      "pattern": [
+        "please"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "show"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "check"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "list"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "open"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "browse"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "find"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "search"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "look up"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "view"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "my"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "the"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "available"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "current"
+      ],
+      "phase": 0
+    },
+    {
+      "pattern": [
+        "<query@query>"
+      ],
+      "phase": 1
+    },
+    {
+      "pattern": [
+        "for",
+        "<query@query>"
+      ],
+      "phase": 1
+    },
+    {
+      "pattern": [
+        "of",
+        "<query@query>"
+      ],
+      "phase": 1
+    },
+    {
+      "pattern": [
+        "please"
+      ],
+      "phase": 2
+    }
+  ]
+}

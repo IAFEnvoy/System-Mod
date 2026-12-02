@@ -9,9 +9,11 @@ import com.iafenvoy.assistant.model.ModelGateway;
 import com.iafenvoy.assistant.module.AgentModule;
 import com.iafenvoy.assistant.module.ModuleRegistry;
 import com.iafenvoy.assistant.registry.ModuleScope;
+import com.iafenvoy.assistant.routing.DirectiveGrammar;
 import com.iafenvoy.assistant.routing.HybridRouter;
 import com.iafenvoy.assistant.routing.ModelRoute;
 import com.iafenvoy.assistant.routing.RoutingDiagnostics;
+import com.iafenvoy.assistant.routing.RoutingLexicon;
 import com.iafenvoy.assistant.routing.SemanticRouter;
 import com.iafenvoy.assistant.storage.AgentJournal;
 import com.iafenvoy.assistant.storage.AgentStore;
@@ -80,8 +82,7 @@ public final class AgentEngine implements AutoCloseable, EventExecutor.Host<Play
         this.journal = Objects.requireNonNull(journal);
         this.model = new ModelGateway(model);
         this.modelExecutor = new ModelExecutor(this.model, AgentConfig.INSTANCE.get().concurrentModels(), SystemMod.MOD_ID);
-        this.router = new HybridRouter<>(this.modules, new SemanticRouter(SemanticConfig.INSTANCE::get,
-                () -> AgentEngine.class.getResourceAsStream("/assets/system/routing/lexicon.json")),
+        this.router = new HybridRouter<>(this.modules, new SemanticRouter(SemanticConfig.INSTANCE::get),
                 (context, text, hints, capabilities, codec) -> {
                     List<ConversationMemory.Entry> history = context.store().read(context.player(),
                             data -> ConversationMemory.recent(data, context.taskId(), 1600));
@@ -116,6 +117,10 @@ public final class AgentEngine implements AutoCloseable, EventExecutor.Host<Play
 
     public void prompts(SystemPrompts value) {
         this.prompts = Objects.requireNonNull(value);
+    }
+
+    public void routing(RoutingLexicon.Vocabulary vocabulary, Map<String, DirectiveGrammar> grammars) {
+        this.router.reload(vocabulary, grammars);
     }
 
     public AgentStore<PlayerData> store() {

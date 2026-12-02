@@ -58,6 +58,14 @@ System 在 `com.iafenvoy.system.agent` 装配工作流、权限、存储和事�
 
 管理员 AI 权限入口在 Assistant Core 的 `com.iafenvoy.assistant.command.AiManagementCommands`，由核心模块注册 `/system ai <玩家>`。配置按 UUID 写入当前存档的 `AiAccessData` SavedData，沿用 `setDirty` 自动保存；默认等级也由该数据保存，路径为 `<存档>/data/system/ai_access.dat`。`/system ai default [模式]` 查看或修改默认等级。`AssistantServer.refreshAiAccess` 负责取消在途交互、同步状态及聊天提示，执行上下文继续在请求边界核对管理员与个人开关。客户端只接收自己的生效权限，不能写管理员配置。命令与界面说明见[自由聊天](free-chat.md)。
 
+## 界面主题与共享样式
+
+System 保留现有窗口布局，通过 `assistant-theme.css` 将 AUI 内置主题的颜色、表面、圆角、选中态和文字 token 映射到 `--assistant-*`。Arwes 沿用前置的青色主调；参考终端面板的细描边、固定内侧高光和标题底色，区分卡片层次。其他皮肤继续使用自己的配色，选中背景优先读取 `selected-background` 并配套 `selected-foreground`，缺失时回退到按钮悬停表面，避免浅底浅字。弹出菜单使用不透明的主题画布色。
+
+共享样式覆盖主界面、设置、用量、通知、常驻卡片及 emotion HUD；HUD 根透明和鼠标穿透规则继续保留。主题在运行时后加载，System 仅提高按钮绘制与卡片标题颜色规则的优先级，保留控件尺寸与滚动结构。结果卡片外框不使用整卡 hover，高亮反馈落在实际按钮或条目上，不增加全屏滤镜、持续动画或 hover 期间的主题变量修改。卡片编辑器的共享 CSS 副本与游戏资源保持一致。
+
+左侧导航由固定外壳和内缩的独立滚动区组成，顶部、底部留出安全间距；溢出的条目与原生图标在内部区域裁剪，不延伸到窗口边框。按钮在普通块流中排列，列表过长时不缩小条目；长标签单行省略。窄窗口使用对应的内缩尺寸，条目较少时不显示滚动条。
+
 ## 目录与职责
 
 | 路径 | 职责 |

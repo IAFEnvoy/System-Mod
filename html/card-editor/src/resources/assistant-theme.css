@@ -2,7 +2,8 @@
 body {
     --assistant-ink: var(--color-foreground, var(--ink, #dff8ff));
     --assistant-muted: var(--color-muted, var(--ink-muted, #b6cfd5));
-    --assistant-heading: var(--ink, #f0bb7b);
+    --assistant-heading: var(--heading, var(--color-foreground, var(--ink, #e7edf4)));
+    --assistant-value: var(--color-foreground, var(--ink, #dff8ff));
     --assistant-user: var(--color-secondary, var(--purple, #e0a66d));
     --assistant-accent: var(--color-primary, var(--green, #61e6ff));
     --assistant-accent-hover: var(--color-primary-hover, var(--green-hover, #9befff));
@@ -13,10 +14,14 @@ body {
     --assistant-surface: var(--color-surface, var(--surface, rgba(10, 28, 40, 0.3)));
     --assistant-surface-deep: var(--color-surface-deep, var(--surface-deep, rgba(6, 19, 29, 0.38)));
     --assistant-panel-soft: var(--panel-soft-background, var(--surface, rgba(5, 31, 43, 0.18)));
+    --assistant-header: var(--panel-background, var(--color-surface, var(--surface, #19273a)));
+    --assistant-card-header: var(--color-surface-deep, var(--surface-deep, #142236));
     --assistant-window: var(--panel-strong-background, var(--canvas, rgba(3, 14, 23, 0.72)));
-    --assistant-popup: var(--surface-deep, rgba(3, 14, 23, 0.98));
+    --assistant-popup: var(--color-background, var(--canvas, #0b1423));
     --assistant-card-hover: var(--card-hover-background, var(--surface-hover, var(--surface-deep, rgba(11, 54, 69, 0.3))));
-    --assistant-highlight: var(--accent-soft, var(--surface-soft, rgba(97, 230, 255, 0.12)));
+    --assistant-highlight: var(--accent-soft, var(--row-hover-background, var(--surface-hover, var(--assistant-surface))));
+    --assistant-selected: var(--selected-background, var(--menu-hover-background, var(--assistant-button-hover)));
+    --assistant-selected-ink: var(--selected-foreground, var(--assistant-ink));
     --assistant-button: var(--button-background, var(--surface-deep, rgba(8, 31, 43, 0.22)));
     --assistant-button-hover: var(--button-hover-background, var(--surface-hover, var(--surface, rgba(23, 89, 106, 0.4))));
     --assistant-primary: var(--button-primary-background, var(--color-primary, var(--green, rgba(19, 101, 119, 0.44))));
@@ -27,16 +32,26 @@ body {
     --assistant-window-art: var(--canvas-art, none);
     --assistant-radius: var(--radius-md, 0);
     --assistant-control-radius: var(--radius-sm, 0);
+    --assistant-overlay: var(--overlay-soft, rgba(1, 7, 12, 0.42));
+}
+
+/* Arwes keeps AUI's native cyan palette. Reference styling changes depth, not the theme's color identity. */
+body.t08-arwes-theme, body.t09-arwes-transparent-theme {
+    --assistant-heading: var(--color-primary-hover, var(--green-hover, #9befff));
+    --assistant-value: var(--color-primary, var(--green, #61e6ff));
+    --assistant-user: var(--color-primary-hover, var(--green-hover, #9befff));
+    --assistant-header: var(--panel-background, #051823);
+    --assistant-card-header: var(--surface-deep, #06131d);
+    --assistant-primary-ink: var(--ink-on-dark, #efffff);
+    --assistant-shadow: inset 0 1px 0 rgba(97, 230, 255, 0.08);
+    --assistant-glow: none;
+    --assistant-window-art: none;
 }
 
 body.t09-arwes-transparent-theme {
-    --assistant-heading: #f0bb7b;
-    --assistant-window: rgba(3, 14, 23, 0.72);
-    --assistant-popup: rgba(3, 14, 23, 0.98);
-    --assistant-primary-ink: #efffff;
-    --assistant-window-art: linear-gradient(135deg, rgba(97, 230, 255, 0.04), transparent 35%, transparent 70%, rgba(97, 230, 255, 0.025));
-}
-
-body.t08-arwes-theme {
-    --assistant-primary-ink: var(--ink-on-dark, #efffff);
+    --assistant-window: rgba(3, 14, 23, 0.82);
+    --assistant-panel-soft: rgba(5, 31, 43, 0.42);
+    --assistant-overlay: rgba(1, 7, 12, 0.34);
+    --assistant-radius: 8px;
+    --assistant-control-radius: 4px;
 }

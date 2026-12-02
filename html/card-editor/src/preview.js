@@ -841,12 +841,12 @@ export function createPreview({ frame, getState, select, log }) {
       prepareContext();
       doc.head.querySelector("style").textContent =
         sharedCSS + "\n" + previewCSS + "\n" + getState().css;
-      doc.body.className =
+      doc.body.className = "t09-arwes-transparent-theme " + (
         mode() === "notification"
           ? "notification interactive"
           : mode() === "simple"
             ? "simple"
-            : "";
+            : "");
       doc.body.replaceChildren();
       const workspace = element("div");
       workspace.id = "workspace";

@@ -1,7 +1,7 @@
 @import "assistant-theme.css";
 
 /* Shared by every assistant page, HUD notification, persistent card and client settings panel. */
-/* Adapted from ApricityUI t09-arwes-transparent and its t08-arwes foundation. */
+/* Command-deck surfaces use AUI theme tokens; layout and state geometry stay independent of the skin. */
 * {
     box-sizing: border-box;
 }
@@ -28,7 +28,7 @@ body {
     /* Surfaces already anchor themselves to the viewport. */
     display: block;
     overflow: hidden;
-    background: rgba(1, 7, 12, 0.42);
+    background: var(--assistant-overlay);
     color: var(--assistant-ink);
     font-size: 14px;
     font-weight: 400;
@@ -61,6 +61,7 @@ body {
     bottom: 7px;
     left: 7px;
     border: 1px solid var(--assistant-line-soft);
+    border-radius: var(--assistant-control-radius);
     content: "";
     pointer-events: none;
 }
@@ -79,6 +80,14 @@ button {
     transition: none;
 }
 
+/* Theme sheets load later; bridge their generic button paint without changing their metrics. */
+body[data-system-theme] button {
+    border-color: var(--assistant-line);
+    border-radius: var(--assistant-control-radius);
+    background-color: var(--assistant-button);
+    color: var(--assistant-ink);
+}
+
 /* Outrank theme states so hover feedback stays immediate and keeps a stable hit box. */
 body[data-system-theme] button,
 body[data-system-theme] button:hover,
@@ -88,24 +97,30 @@ body[data-system-theme] button[aria-pressed] {
     transition: none;
 }
 
-button:hover {
+body[data-system-theme] button:hover, button:hover {
     border-color: var(--assistant-accent-hover);
     background-color: var(--assistant-button-hover);
     color: var(--assistant-ink);
 }
 
-button:focus {
+body[data-system-theme] button:focus, button:focus {
     border-color: var(--assistant-focus);
     box-shadow: 0 0 0 1px var(--assistant-accent-shadow);
+    outline: none;
 }
 
-button:active {
+body[data-system-theme] button:active, button:active {
     background-color: var(--assistant-accent-shadow);
+    color: var(--assistant-primary-ink);
 }
 
 /* Static disabled states use colors: AUI 1.2.9 composites opacity through synchronous GPU readback. */
 body :disabled {
     opacity: 1;
+    color: var(--disabled-foreground, var(--assistant-muted));
+}
+
+body[data-system-theme] button:disabled {
     color: var(--disabled-foreground, var(--assistant-muted));
 }
 
@@ -165,7 +180,7 @@ p {
     font-size: 42px;
 }
 
-#conversation, #sidebar, #speech, #usage_scroll, #settings_content, .quest_list, .card_action_groups, .card_action_grid, #notification_scroll {
+#conversation, #sidebar_navigation, #speech, #usage_scroll, #settings_content, .quest_list, .card_action_groups, .card_action_grid, #notification_scroll {
     scrollbar-width: 6px;
     scrollbar-color: var(--assistant-accent-shadow) var(--assistant-surface-deep);
 }
@@ -204,7 +219,8 @@ p {
     gap: 18px;
     padding: 12px 24px;
     border-bottom: 1px solid var(--assistant-line);
-    background-color: var(--assistant-surface);
+    background-color: var(--assistant-header);
+    box-shadow: var(--assistant-shadow);
 }
 
 #topbar::after {
@@ -212,9 +228,8 @@ p {
     bottom: -1px;
     left: 24px;
     width: 64px;
-    height: 2px;
+    height: 1px;
     background-color: var(--assistant-accent);
-    box-shadow: 0 0 10px var(--assistant-accent);
     content: "";
     pointer-events: none;
 }
@@ -230,7 +245,7 @@ p {
     color: var(--assistant-heading);
     font-size: 18px;
     font-weight: 600;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
 }
 
 #status {
@@ -240,6 +255,7 @@ p {
     padding: 5px 9px;
     border: 1px solid var(--assistant-line-soft);
     background-color: var(--assistant-panel-soft);
+    border-radius: var(--assistant-control-radius);
     color: var(--assistant-accent-hover);
     font-size: 12px;
 }
@@ -248,7 +264,6 @@ p {
     width: 5px;
     height: 5px;
     background-color: var(--assistant-accent);
-    box-shadow: 0 0 7px var(--assistant-accent);
     content: "";
 }
 
@@ -290,7 +305,7 @@ p {
     border: 1px solid var(--assistant-line);
     border-radius: var(--assistant-control-radius);
     /* The theme canvas stays opaque even when its window surfaces are translucent. */
-    background-color: var(--color-background, var(--canvas, #030e17));
+    background-color: var(--assistant-popup);
     box-shadow: var(--assistant-shadow);
 }
 
@@ -309,6 +324,7 @@ p {
 
 #workspace .chat_mode_option[aria-checked="true"] {
     border-color: var(--assistant-accent);
+    background-color: var(--assistant-selected);
     box-shadow: inset 0 0 0 1px var(--assistant-accent);
 }
 
@@ -370,17 +386,38 @@ p {
     bottom: 0;
     left: 0;
     width: 196px;
-    display: flex;
-    flex-direction: column;
-    padding: 22px 14px 14px;
+    display: block;
+    padding: 32px 14px 24px;
     border-right: 1px solid var(--assistant-line-soft);
     background-color: var(--assistant-surface-deep);
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 #sidebar_navigation {
-    display: flex;
-    flex-direction: column;
+    /* The inset viewport clips rows and native icons before they reach the window frame. */
+    position: absolute;
+    top: 32px;
+    right: 8px;
+    bottom: 24px;
+    left: 14px;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 6px 8px 0;
+    overflow: hidden;
+    overflow-y: auto;
+}
+
+#sidebar_navigation .nav {
+    width: 100%;
+    min-width: 0;
+}
+
+#sidebar_navigation .nav_label {
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 #topbar_navigation {
@@ -393,6 +430,7 @@ p {
 #topbar_navigation .nav {
     margin: 0;
     border-color: var(--assistant-line);
+    background-color: var(--assistant-button);
     text-align: center;
     white-space: nowrap;
     justify-content: center;
@@ -403,8 +441,8 @@ p {
     align-items: center;
     gap: 8px;
     margin-bottom: 6px;
-    border-color: transparent;
-    background-color: transparent;
+    border-color: var(--assistant-line-soft);
+    background-color: var(--assistant-panel-soft);
     min-height: 38px;
 }
 
@@ -415,6 +453,7 @@ p {
     justify-content: center;
     width: 20px;
     height: 20px;
+    color: var(--assistant-accent);
 }
 
 .nav_label {
@@ -426,15 +465,16 @@ p {
 }
 
 .nav:hover {
-    border-color: var(--assistant-line-soft);
+    border-color: var(--assistant-line);
+    background-color: var(--assistant-button-hover);
 }
 
-.nav.active {
-    border-color: var(--assistant-line);
+.nav.active, .nav.active:hover {
+    border-color: var(--assistant-accent-shadow);
     border-left: 2px solid var(--assistant-accent);
-    background-color: var(--assistant-button-hover);
-    color: var(--assistant-accent-hover);
-    box-shadow: var(--assistant-glow);
+    background-color: var(--assistant-selected);
+    color: var(--assistant-selected-ink);
+    box-shadow: inset 0 0 0 1px var(--assistant-line-soft);
 }
 
 #privacy_heading {
@@ -850,7 +890,8 @@ p {
     position: relative;
     padding: 14px 20px 14px 16px;
     border: 1px solid var(--assistant-line-soft);
-    border-left: 2px solid var(--assistant-accent);
+    border-left: 2px solid var(--assistant-line);
+    border-radius: var(--assistant-control-radius);
     background-color: var(--assistant-panel-soft);
     margin-top: 5px;
     box-shadow: var(--assistant-shadow);
@@ -859,32 +900,28 @@ p {
 
 .result_card::after {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 3px;
-    /* A translucent color avoids a permanent offscreen compositing group for every card. */
-    background-color: var(--assistant-line);
+    top: 3px;
+    right: 3px;
+    left: 3px;
+    height: 1px;
+    /* Static inset highlight keeps the frame readable without a hover cascade across the card tree. */
+    background-color: var(--assistant-line-soft);
     content: "";
     pointer-events: none;
 }
 
-.result_card:hover {
-    border-color: var(--assistant-accent);
-    background-color: var(--assistant-card-hover);
-    box-shadow: var(--assistant-glow);
-}
-
-.result_card:hover::after {
-    background-color: var(--assistant-accent);
-}
-
 /* h1 is the card heading; deeper levels are inline section headings. */
 .card_title {
-    color: var(--assistant-ink);
+    color: var(--assistant-heading);
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 8px;
+    background-color: var(--assistant-card-header);
+    border-radius: var(--assistant-control-radius);
+}
+
+body[data-system-theme] .card_title {
+    color: var(--assistant-heading);
 }
 
 .card_title_2 {
@@ -1271,6 +1308,7 @@ p {
     max-width: 100%;
     padding: 4px 9px 4px 4px;
     border: 1px solid var(--assistant-line-soft);
+    border-radius: var(--assistant-control-radius);
     background-color: var(--assistant-surface-deep);
 }
 
@@ -1334,6 +1372,7 @@ p {
     gap: 4px;
     padding: 8px 6px;
     border: 1px solid var(--assistant-line-soft);
+    border-radius: var(--assistant-control-radius);
     background-color: var(--assistant-surface-deep);
     cursor: pointer;
     transition: none;
@@ -1372,9 +1411,10 @@ p {
 }
 
 .source_tabs .source_tab.selected {
-    color: var(--assistant-accent);
+    color: var(--assistant-selected-ink);
     border-color: var(--assistant-accent);
-    background-color: var(--assistant-highlight);
+    background-color: var(--assistant-selected);
+    box-shadow: inset 0 -1px 0 var(--assistant-accent);
 }
 
 .source_tab_count {
@@ -1398,6 +1438,8 @@ p {
     padding: 6px;
     border: 1px solid var(--assistant-line-soft);
     background-color: var(--assistant-panel-soft);
+    border-radius: var(--assistant-control-radius);
+    box-shadow: var(--assistant-shadow);
 }
 
 .source_entry_header {
@@ -1561,6 +1603,8 @@ p {
     gap: 6px;
     padding: 10px;
     border: 1px solid var(--assistant-line-soft);
+    border-radius: var(--assistant-control-radius);
+    background-color: var(--assistant-surface-deep);
     overflow: visible;
 }
 
@@ -1592,7 +1636,7 @@ p {
 .wallet_balance {
     flex: 0 0 auto;
     margin-right: 12px;
-    color: var(--assistant-accent);
+    color: var(--assistant-value);
     font-size: 16px;
     font-weight: 700;
     white-space: nowrap;
@@ -1789,7 +1833,9 @@ p {
 
 .card_action_group.selected {
     border-color: var(--assistant-accent);
-    background-color: var(--assistant-highlight);
+    background-color: var(--assistant-selected);
+    color: var(--assistant-selected-ink);
+    box-shadow: inset 2px 0 0 var(--assistant-accent);
 }
 
 .card_action_group_section {
@@ -2487,6 +2533,8 @@ html.system_hud, body.system_hud, body.system_hud * {
     padding: 14px 16px;
     border: 1px solid var(--assistant-line-soft);
     background-color: var(--assistant-panel-soft);
+    border-radius: var(--assistant-control-radius);
+    box-shadow: var(--assistant-shadow);
 }
 
 .usage_section_title {
@@ -2530,7 +2578,7 @@ html.system_hud, body.system_hud, body.system_hud * {
 }
 
 .usage_total {
-    color: var(--assistant-heading);
+    color: var(--assistant-value);
     font-size: 22px;
     font-weight: 600;
     line-height: 1.3;
@@ -2676,7 +2724,7 @@ html.system_hud, body.system_hud, body.system_hud * {
     gap: 8px;
     padding: 14px 26px;
     border-bottom: 1px solid var(--assistant-line-soft);
-    background-color: var(--assistant-surface-deep);
+    background-color: var(--assistant-header);
 }
 
 .settings_tab {
@@ -2686,6 +2734,13 @@ html.system_hud, body.system_hud, body.system_hud * {
     flex: 1 1 0;
     min-width: 100px;
     text-align: center;
+}
+
+#workspace .settings_tab[aria-selected="true"] {
+    border-color: var(--assistant-accent);
+    background-color: var(--assistant-selected);
+    color: var(--assistant-selected-ink);
+    box-shadow: inset 0 -2px 0 var(--assistant-accent);
 }
 
 #settings_content {
@@ -2994,7 +3049,14 @@ button.assistant_switch:disabled {
 
     #sidebar {
         width: 145px;
-        padding: 14px 8px;
+        padding: 24px 8px;
+    }
+
+    #sidebar_navigation {
+        top: 24px;
+        right: 4px;
+        left: 8px;
+        padding-right: 4px;
     }
 
     #main {

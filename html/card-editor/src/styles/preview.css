@@ -4,8 +4,8 @@ body {
   min-height: 100%;
   height: auto;
   margin: 0;
-  background: #07151d;
-  color: #d7edf4;
+  background: var(--assistant-window, #030e17);
+  color: var(--assistant-ink, #dff8ff);
   font:
     14px/1.5 "Segoe UI",
     "Microsoft YaHei",
@@ -15,14 +15,6 @@ body {
   display: block;
   padding: 16px;
   overflow: auto;
-  --assistant-ink: #d7edf4;
-  --assistant-muted: #8daebb;
-  --assistant-accent: #6bd7ee;
-  --assistant-accent-hover: #c6f7ff;
-  --assistant-line-soft: #274d5c;
-  --assistant-surface-deep: #081c26;
-  --assistant-panel-soft: #0a202b;
-  --assistant-highlight: #163e50;
 }
 #workspace {
   position: static !important;
@@ -39,7 +31,7 @@ body {
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--assistant-line-soft);
-  background: #0a202b;
+  background: var(--assistant-panel-soft);
 }
 .card_title {
   font-size: 23px;
@@ -80,9 +72,9 @@ body {
 .card_action,
 button {
   color: var(--assistant-ink);
-  background: #102e3d;
-  border: 1px solid #376173;
-  border-radius: 2px;
+  background: var(--assistant-button);
+  border: 1px solid var(--assistant-line);
+  border-radius: var(--assistant-control-radius);
   padding: 6px 10px;
   cursor: pointer;
 }

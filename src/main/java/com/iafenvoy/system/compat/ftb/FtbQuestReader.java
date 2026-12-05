@@ -2,6 +2,7 @@ package com.iafenvoy.system.compat.ftb;
 
 
 import com.iafenvoy.assistant.util.TypeDispatch;
+import com.iafenvoy.system.data.catalog.FtbQuestRoleRule;
 import com.iafenvoy.system.data.output.QuestSubmission;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
@@ -21,7 +22,7 @@ import java.util.stream.Stream;
  */
 public final class FtbQuestReader {
     public enum Kind {
-        NORMAL, INTRODUCTION, STARTER_GIFT
+        NORMAL, INTRODUCTION, STARTER_GIFT, EXCLUDED
     }
 
     public enum Submission {
@@ -64,8 +65,9 @@ public final class FtbQuestReader {
     }
 
     public static boolean guideCandidate(Quest quest) {
-        return kind(quest) != Kind.STARTER_GIFT
-                && quest.getTasksAsList().stream().allMatch(task -> task.getClass() == CheckmarkTask.class);
+        FtbQuestRoleRule.Role role = FtbQuestRoles.resolve(quest);
+        if (role != null) return role == FtbQuestRoleRule.Role.GUIDE;
+        return checkmarkOnly(quest) && !safeGift(quest);
     }
 
     public static boolean guideReadable(TeamData team, Quest quest) {
@@ -117,13 +119,26 @@ public final class FtbQuestReader {
     }
 
     public static Kind kind(Quest quest) {
-        if (!quest.getTasksAsList().stream().allMatch(task -> task.getClass() == CheckmarkTask.class))
-            return Kind.NORMAL;
+        FtbQuestRoleRule.Role role = FtbQuestRoles.resolve(quest);
+        if (role != null) return switch (role) {
+            case NORMAL -> Kind.NORMAL;
+            case GUIDE -> Kind.INTRODUCTION;
+            case STARTER_GIFT -> checkmarkOnly(quest) && safeGift(quest) ? Kind.STARTER_GIFT : Kind.NORMAL;
+            case EXCLUDED -> Kind.EXCLUDED;
+        };
+        if (!checkmarkOnly(quest)) return Kind.NORMAL;
         if (quest.getRewards().isEmpty()) return Kind.INTRODUCTION;
-        if (!quest.getTasksAsList().isEmpty() && !quest.canBeRepeated()
+        return safeGift(quest) ? Kind.STARTER_GIFT : Kind.NORMAL;
+    }
+
+    private static boolean checkmarkOnly(Quest quest) {
+        return quest.getTasksAsList().stream().allMatch(task -> task.getClass() == CheckmarkTask.class);
+    }
+
+    private static boolean safeGift(Quest quest) {
+        return !quest.getTasksAsList().isEmpty() && !quest.canBeRepeated()
                 && quest.getRewards().stream().anyMatch(reward -> reward.getClass() == ItemReward.class)
-                && quest.getRewards().stream().allMatch(FtbQuestReader::starterGiftReward)) return Kind.STARTER_GIFT;
-        return Kind.NORMAL;
+                && quest.getRewards().stream().allMatch(FtbQuestReader::starterGiftReward);
     }
 
     private static boolean starterGiftReward(Reward reward) {
@@ -134,7 +149,8 @@ public final class FtbQuestReader {
     }
 
     public static boolean readable(TeamData team, Quest quest) {
-        return kind(quest) != Kind.INTRODUCTION && !quest.getChapter().isAlwaysInvisible() && quest.isVisible(team);
+        Kind kind = kind(quest);
+        return (kind == Kind.NORMAL || kind == Kind.STARTER_GIFT) && !quest.getChapter().isAlwaysInvisible() && quest.isVisible(team);
     }
 
     public static boolean detailAvailable(TeamData team, Quest quest) {

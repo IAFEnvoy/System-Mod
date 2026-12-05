@@ -29,7 +29,7 @@ public final class KnowledgeIndex {
     private record Passage(Document document, String text) {
     }
 
-    KnowledgeIndex(List<Document> documents, String language) {
+    public KnowledgeIndex(List<Document> documents, String language) {
         List<LexicalIndex.Example<Passage>> examples = new ArrayList<>();
         for (Document document : documents) {
             List<String> passages = passages(document.body());
@@ -42,7 +42,7 @@ public final class KnowledgeIndex {
         this.index = new LexicalIndex<>(examples);
     }
 
-    List<Hit> search(Set<String> allowed, String query, String language, int limit) {
+    public List<Hit> search(Set<String> allowed, String query, String language, int limit) {
         if (limit <= 0) return List.of();
         // Scores measure lexical relevance, not calibrated probabilities; weak overlaps produce no answer.
         Map<String, Hit> hits = new LinkedHashMap<>();

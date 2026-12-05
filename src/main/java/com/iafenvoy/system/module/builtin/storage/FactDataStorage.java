@@ -55,6 +55,10 @@ public final class FactDataStorage extends DataStorage {
         return Set.copyOf(this.seen);
     }
 
+    public boolean hasSeen(String key) {
+        return this.seen.contains(key);
+    }
+
     public Map<String, Long> counts() {
         return Map.copyOf(this.counts);
     }

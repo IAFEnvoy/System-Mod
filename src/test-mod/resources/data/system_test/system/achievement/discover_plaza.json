@@ -1,0 +1,26 @@
+{
+  "label": {
+    "text": "Discover the test plaza"
+  },
+  "description": {
+    "text": "Visit the development plaza near 0, 80, 0."
+  },
+  "series": "system.achievement.series.work",
+  "event": "system:location_discovered",
+  "target": 1,
+  "reward": {
+    "label": {
+      "text": "Test plaza reward"
+    },
+    "contents": [
+      {
+        "content": {
+          "type": "system:currency",
+          "currency": "system:coin"
+        },
+        "amount": 1
+      }
+    ]
+  },
+  "source": "system_test:plaza"
+}

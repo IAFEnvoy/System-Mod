@@ -48,3 +48,23 @@
 点击待领取成就会进入共用进度奖励列表，并将该奖励转入系统空间；随后从空间实际取出物品／执行非物品结果。已获得的奖励快照不会因定义修改而变化。删除成就定义后，总览不再列出该定义，但已达成奖励仍能从 `/records` 的记录中领取。重置玩家业务数据会清除相应进度。
 
 新事件由可信服务端适配器通过 `PlayerFacts.emit`／`PlayerFactEvent` 提供；按钮、客户端和模型不能直接提交进度。世界首杀裁决、职业计数采集和独立研究系统尚未接入。
+
+| 新事件 ID | `source` | 计数时机 |
+| --- | --- | --- |
+| `system:job_completed` | 作业定义 ID | 已付费作业首次达到时长，包括离线累计，和领取分开 |
+| `system:commission_completed` | 委托定义 ID | 材料交付成功并完成持久结算 |
+| `system:location_discovered` | 地点定义 ID | 玩家首次到达条件满足的地点，每人每地点一次 |
+
+成就和通用事实奖励可引用这些事件。发布包提供首次完成作业、首次完成委托的成就。作业和委托按实际运行 ID 去重，既有完成记录不会补计。
+
+地点使用服务端注册表 `system:discovery_location`，放在 `data/<namespace>/system/discovery_location/<path>.json`。服务端每 20 个游戏刻检查同维度的非旁观玩家。
+
+```json
+{
+  "dimension": "minecraft:overworld",
+  "position": [120, 68, -32],
+  "radius": 8
+}
+```
+
+`position` 为方块坐标，`radius` 为以方块中心计算的三维半径，范围 0.5～4096。可用 `enabled`、`display_condition`、`condition`、`activity` 控制发现条件。完整地点 ID 用作成就的 `source`，原地重复进入或重登不会增加次数。

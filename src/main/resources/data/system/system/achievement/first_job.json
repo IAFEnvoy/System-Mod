@@ -1,0 +1,19 @@
+{
+  "label": "system.achievement.first_job",
+  "description": "system.achievement.first_job.description",
+  "series": "system.achievement.series.work",
+  "event": "system:job_completed",
+  "target": 1,
+  "reward": {
+    "label": "system.achievement.first_job",
+    "contents": [
+      {
+        "content": {
+          "type": "system:currency",
+          "currency": "system:coin"
+        },
+        "amount": 1
+      }
+    ]
+  }
+}

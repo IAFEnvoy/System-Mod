@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public record CollectionOutput(String collection, Component label, Component description, List<Row> rows,
                                int registered, int total, int offset, boolean hasMore, boolean locked,
-                               List<Component> milestones) implements CardData {
+                               List<Component> milestones, String query, boolean missingOnly) implements CardData {
     public static final int PAGE_SIZE = 18;
     public static final MapCodec<CollectionOutput> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("collection").forGetter(CollectionOutput::collection),
@@ -33,7 +33,9 @@ public record CollectionOutput(String collection, Component label, Component des
             Codec.INT.fieldOf("offset").forGetter(CollectionOutput::offset),
             Codec.BOOL.fieldOf("hasMore").forGetter(CollectionOutput::hasMore),
             Codec.BOOL.fieldOf("locked").forGetter(CollectionOutput::locked),
-            ComponentSerialization.CODEC.listOf().fieldOf("milestones").forGetter(CollectionOutput::milestones)
+            ComponentSerialization.CODEC.listOf().fieldOf("milestones").forGetter(CollectionOutput::milestones),
+            Codec.STRING.optionalFieldOf("query", "").forGetter(CollectionOutput::query),
+            Codec.BOOL.optionalFieldOf("missing_only", false).forGetter(CollectionOutput::missingOnly)
     ).apply(i, CollectionOutput::new));
 
     public CollectionOutput {
@@ -64,6 +66,7 @@ public record CollectionOutput(String collection, Component label, Component des
         CardBuilder builder = CardBuilder.template(id("collection")).title("system.collection.title").summary(this.label)
                 .put("label", this.label)
                 .put("description", this.description).enable("detail", detail).enable("locked", this.locked)
+                .enable("empty", this.rows.isEmpty())
                 .put("progress", this.total == 0 ? 0 : 100.0 * this.registered / this.total)
                 .put("counts", Component.translatable("system.collection.counts", this.registered, this.total))
                 .put("milestones", this.milestones);
@@ -74,17 +77,29 @@ public record CollectionOutput(String collection, Component label, Component des
         });
         if (!detail) {
             for (int index = 0; index < this.rows.size(); index++)
-                builder.serverButton("open." + index, "system.collection.open", id("collection_query"), Map.of("collection", this.rows.get(index).id.toString()),
+                builder.serverButton("open." + index, "system.collection.open", id("collection_query"), this.args(this.rows.get(index).id.toString(), 0, this.missingOnly),
                         CardButton.Placement.BODY, CardButton.Behavior.REPLACE).actionParameter("label", this.rows.get(index).label);
         } else {
             builder.serverButton("register", "system.collection.register", id("collection_register"), Map.of("collection", this.collection)).actionParameter("footer", true).actionParameter("disabled", this.locked);
-            builder.serverButton("back", "system.action.back", id("collection_query"), Map.of()).actionParameter("footer", true);
+            this.navigate(builder, "back", "system.action.back", "", 0, this.missingOnly);
         }
+        this.navigate(builder, "missing", this.missingOnly ? "system.collection.show_all" : "system.collection.show_missing",
+                this.collection, 0, !this.missingOnly);
         if (this.offset > 0)
-            builder.serverButton("previous", "system.action.previous", id("collection_query"), Map.of("collection", this.collection, "offset", Integer.toString(Math.max(0, this.offset - PAGE_SIZE)))).actionParameter("footer", true);
+            this.navigate(builder, "previous", "system.action.previous", this.collection, Math.max(0, this.offset - PAGE_SIZE), this.missingOnly);
         if (this.hasMore)
-            builder.serverButton("next", "system.action.more_items", id("collection_query"), Map.of("collection", this.collection, "offset", Integer.toString(this.offset + PAGE_SIZE))).actionParameter("footer", true);
+            this.navigate(builder, "next", "system.action.more_items", this.collection, this.offset + PAGE_SIZE, this.missingOnly);
         return builder.serverButton("records", "system.records.title", id("record_query"), Map.of()).actionParameter("footer", true);
+    }
+
+    private void navigate(CardBuilder builder, String key, String label, String collection, int offset, boolean missing) {
+        builder.serverButton(key, label, id("collection_query"), this.args(collection, offset, missing),
+                CardButton.Placement.FOOTER, CardButton.Behavior.REPLACE).actionParameter("footer", true);
+    }
+
+    private Map<String, String> args(String collection, int offset, boolean missing) {
+        return Map.of("collection", collection, "offset", Integer.toString(offset), "query", this.query,
+                "missing_only", Boolean.toString(missing));
     }
 
     private static Identifier id(String path) {

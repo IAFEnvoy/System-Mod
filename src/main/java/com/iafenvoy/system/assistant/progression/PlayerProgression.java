@@ -4,6 +4,7 @@ import com.iafenvoy.evaluate.api.ItemValues;
 import com.iafenvoy.evaluate.api.ValueKey;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.data.progression.ProgressionEstimate;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
 import com.iafenvoy.system.data.progression.ProgressionSettings;
 import com.iafenvoy.system.event.PlayerProgressionEvent;
 import net.minecraft.core.Holder;
@@ -30,8 +31,13 @@ public final class PlayerProgression {
     }
 
     public static ProgressionEstimate estimate(ServerPlayer player, ProgressionSettings settings) {
+        return estimate(player, new ProgressionProfile(settings));
+    }
+
+    public static ProgressionEstimate estimate(ServerPlayer player, ProgressionProfile profile) {
         MinecraftServer server = player.level().getServer();
         if (!server.isSameThread()) throw new IllegalStateException("Progression reads require the server thread");
+        ProgressionSettings settings = profile.settings();
         Map<ValueKey.ItemValue, Double> samples = new HashMap<>();
         Set<ValueKey.ItemValue> visited = new HashSet<>();
         Inventory inventory = player.getInventory();
@@ -57,6 +63,7 @@ public final class PlayerProgression {
         // A single valuable item cannot establish a progression tier by itself.
         double observed = samples.size() < 2 ? 0 : percentile(new ArrayList<>(samples.values()), settings.percentile());
         PlayerProgressionEvent event = new PlayerProgressionEvent(player, observed, samples.size());
+        profile.calibrate(player, event);
         NeoForge.EVENT_BUS.post(event);
         double value = event.value();
         // No observations means a bootstrap window, still bounded by any authoritative stage.

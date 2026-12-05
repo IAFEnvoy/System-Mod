@@ -1,0 +1,9 @@
+{
+  "dimension": "minecraft:overworld",
+  "position": [
+    0,
+    80,
+    0
+  ],
+  "radius": 16
+}

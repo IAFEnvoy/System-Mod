@@ -1,0 +1,10 @@
+{
+  "order": 37,
+  "icon": {
+    "id": "minecraft:written_book"
+  },
+  "server": {
+    "type": "system:intel"
+  },
+  "client": "system:intel"
+}

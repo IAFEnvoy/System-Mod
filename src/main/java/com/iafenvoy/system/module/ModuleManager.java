@@ -358,21 +358,26 @@ public final class ModuleManager implements AutoCloseable {
     }
 
     private void stop(PlayerSession player, ModuleScope scope) {
+        this.stop(player, scope, false);
+    }
+
+    private void stop(PlayerSession player, ModuleScope scope, boolean logout) {
         Activation activation = player.modules.remove(scope);
         if (activation == null) return;
         activation.valid = false;
         // Revoke worker access before close hooks run or dispatch any further work.
         if (this.players.get(player.player.getUUID()) == player) this.publish(player);
         if (scope instanceof ModuleScope.Group group)
-            group.members().forEach(id -> this.stop(player, new ModuleScope.Definition(id)));
+            group.members().forEach(id -> this.stop(player, new ModuleScope.Definition(id), logout));
         try {
-            activation.session.close();
+            if (logout && activation.ready) activation.session.logout();
+            else activation.session.close();
         } catch (RuntimeException error) {
             SystemMod.LOGGER.warn("Unable to close module {} for {}", scope, player.player.getUUID(), error);
         }
         ModuleScope.Group group = activation.module.group;
         if (group != null && group.members().stream().noneMatch(id -> player.modules.containsKey(new ModuleScope.Definition(id))))
-            this.stop(player, group);
+            this.stop(player, group, logout);
     }
 
     public void tick() {
@@ -448,7 +453,7 @@ public final class ModuleManager implements AutoCloseable {
         this.engine.moduleAccessChanged(player);
         List<ModuleScope> reverse = new ArrayList<>(session.modules.keySet());
         Collections.reverse(reverse);
-        reverse.forEach(id -> this.stop(session, id));
+        reverse.forEach(id -> this.stop(session, id, true));
         session.access.close();
         this.flush(player);
         session.initialized.complete(false);

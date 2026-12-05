@@ -1,0 +1,10 @@
+{
+  "trigger": {
+    "type": "saturn:advancement_completed",
+    "advancement": "minecraft:story/mine_diamond"
+  },
+  "action": {
+    "moduleId": "system:advancement_followup",
+    "featureId": "system_test:diamond_milestone"
+  }
+}

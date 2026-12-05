@@ -27,7 +27,7 @@ public record ItemSourceQueryTool(
 
     public ToolRegistry.Tool<ItemSourceQueryInput, ItemSourceOutput, ExecutionContext> tool() {
         return new ToolRegistry.Tool<>(BuiltinTools.ITEM_SOURCES, false, true, false, this)
-                .forReasoning("Read recipe, loot and tag sources for a known item registry ID.");
+                .forReasoning("Read recipe, loot, tag and data pack sources for a known item registry ID.");
     }
 
     @Override
@@ -37,13 +37,14 @@ public record ItemSourceQueryTool(
         if (!ItemSourceProviders.isKnownScope(input.scope())) throw new AgentException(AgentFailure.INVALID_INPUT);
         return this.game.onPlayer(context, player -> {
             Item item = BuiltInRegistries.ITEM.getValue(id);
-            // Keep recipes ahead of large loot/tag collections before applying the reply-size bound.
-            List<ItemSource> found = ItemSourceProviders.find(player.level(), item, input.scope()).stream()
+            // Keep pack overrides and recipes ahead of large loot/tag collections in the bounded reply.
+            List<ItemSource> found = ItemSourceProviders.find(player, item, input.scope()).stream()
                     .sorted(Comparator.comparingInt((ItemSource source) -> switch (source.kind()) {
-                        case "recipe" -> 0;
-                        case "loot" -> 1;
-                        case "tag" -> 2;
-                        default -> 3;
+                        case "pack" -> 0;
+                        case "recipe" -> 1;
+                        case "loot" -> 2;
+                        case "tag" -> 3;
+                        default -> 4;
                     }).thenComparing(ItemSource::id)).toList();
             if (found.size() <= MAX_SOURCES) return new ItemSourceOutput(id.toString(), input.scope(), found, false);
             return new ItemSourceOutput(id.toString(), input.scope(), found.subList(0, MAX_SOURCES), true);

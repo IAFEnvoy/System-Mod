@@ -34,7 +34,11 @@ public final class AdvancementDataStorage extends DataStorage {
     }
 
     public Set<String> getUnlocked() {
-        return this.unlocked;
+        return Set.copyOf(this.unlocked);
+    }
+
+    public boolean hasUnlocked(String id) {
+        return this.unlocked.contains(id);
     }
 
     public Set<String> getBaseline(String key) {

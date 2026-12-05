@@ -10,6 +10,7 @@ import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
 import com.iafenvoy.system.agent.response.OpenResponse;
 import com.iafenvoy.system.assistant.AssistantServer;
+import com.iafenvoy.system.assistant.knowledge.IntelCatalog;
 import com.iafenvoy.system.assistant.progress.PlayerFacts;
 import com.iafenvoy.system.command.ActivityCommands;
 import com.iafenvoy.system.data.card.CardUpdate;
@@ -62,7 +63,9 @@ public final class CoreSystemModule implements CoreModule {
 
     @Override
     public List<AgentModule<?, ExecutionContext, CardUpdate>> workflows(ModuleContext context) {
-        return List.of(new HelpModule(), new QuestionModule(new DatabaseQueryTool(context.get(ContextTypes.DATABASES)).tool()), new ReasoningModule(), new FreeChatModule(context.engine().chat()),
+        return List.of(new HelpModule(),
+                new QuestionModule(new DatabaseQueryTool(context.get(ContextTypes.DATABASES), IntelCatalog.service(context)).tool()),
+                new ReasoningModule(), new FreeChatModule(context.engine().chat()),
                 new RecordQueryModule(new ToolRegistry.Tool<>(BuiltinTools.RECORD_QUERY, false, true, false,
                         (execution, input) -> CompletableFuture.completedFuture(PlayerFacts.query(execution, input.offset())))),
                 new RecordClaimModule(new ToolRegistry.Tool<>(BuiltinTools.RECORD_CLAIM, true, true, false,

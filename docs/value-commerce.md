@@ -25,7 +25,7 @@
     "currency": "system:coin",
     "value_per_currency": 1.0,
     "price_multiplier": 1.0,
-    "ceiling_multiplier": 1.3,
+    "progression_profile": "system:default",
     "hide_fixed": true,
     "items": ["#minecraft:planks", "minecraft:iron_ingot"],
     "excluded_items": []
@@ -40,7 +40,8 @@
 | `currency` | 币种 Holder；必填 | `system:currency` 注册表引用。 |
 | `value_per_currency` | 正数；`1.0` | 每一个币种单位对应多少 Evaluate 价值。 |
 | `price_multiplier` | 正数；`1.0` | 换算价格的倍率；与解锁上限独立。 |
-| `ceiling_multiplier` | 正数；`1.3` | 可售单件价值上限为玩家 P90 × 此倍率；使用与离线签到相同的阶段校准事件。 |
+| `progression_profile` | 可选注册表 ID | 引用与签到共享的[进度配置](sign-in.md#共享进度估值配置)，决定采样、分位数和阶段上限。 |
+| `ceiling_multiplier` | 可选正数 | 有值时单独覆盖配置里的 `upper_factor`。两字段均省略时使用旧默认 P90 × 1.3。 |
 | `hide_fixed` | 布尔；`true` | 隐藏与当前仍可购买的固定库存重复的生成条目。 |
 | `items` | 可选 Saturn matcher | 省略允许全部物品；`[]` 允许零项；支持物品 ID、`#tag`、混合数组和 matcher 对象。 |
 | `excluded_items` | Saturn matcher；`[]` | 排除物品，优先于 `items`。 |

@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "percentile": 0.95,
+    "recipes": true
+  },
+  "stages": [
+    {
+      "condition": {
+        "type": "saturn:advancement",
+        "advancement": "minecraft:story/enter_the_nether"
+      },
+      "minimum": 10
+    },
+    {
+      "maximum": 10
+    }
+  ]
+}

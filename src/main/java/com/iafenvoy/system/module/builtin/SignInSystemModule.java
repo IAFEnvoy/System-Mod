@@ -15,6 +15,7 @@ import com.iafenvoy.system.data.input.EmptyInput;
 import com.iafenvoy.system.data.output.PlayerSnapshotOutput;
 import com.iafenvoy.system.data.progress.SignInRules;
 import com.iafenvoy.system.data.progression.ProgressionSettings;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
 import com.iafenvoy.system.data.store.SignInArchive;
 import com.iafenvoy.system.module.*;
 import com.iafenvoy.system.module.builtin.signin.SignInModule;
@@ -35,12 +36,13 @@ import java.util.Optional;
 
 public record SignInSystemModule(
         Optional<List<Either<ResourceKey<SignInRewardEntry>, TagKey<SignInRewardEntry>>>> rewards,
-        ProgressionSettings offline, SignInRules rules) implements CatalogModule<SignInRewardEntry> {
+        ProgressionSettings offline, SignInRules rules, Optional<Identifier> progressionProfile) implements CatalogModule<SignInRewardEntry> {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "signin");
     public static final MapCodec<SignInSystemModule> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             RegistryCodecs.keyOrTagList(SystemResourceKeys.SIGNIN_REWARD).optionalFieldOf("rewards").forGetter(SignInSystemModule::rewards),
             ProgressionSettings.CODEC.optionalFieldOf("offline", ProgressionSettings.DEFAULT).forGetter(SignInSystemModule::offline),
-            SignInRules.CODEC.optionalFieldOf("rules", SignInRules.DEFAULT).forGetter(SignInSystemModule::rules)
+            SignInRules.CODEC.optionalFieldOf("rules", SignInRules.DEFAULT).forGetter(SignInSystemModule::rules),
+            Identifier.CODEC.optionalFieldOf("progression_profile").forGetter(SignInSystemModule::progressionProfile)
     ).apply(i, SignInSystemModule::new));
     public static final ModuleStorage<SignInDataStorage> STORAGE = new ModuleStorage<>(ID, Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "sign_in"), SignInDataStorage.class, SignInDataStorage.CODEC, SignInDataStorage::new);
 
@@ -72,7 +74,11 @@ public record SignInSystemModule(
     public List<AgentModule<?, ExecutionContext, CardUpdate>> workflows(ModuleContext context) {
         ToolRegistry.Tool<EmptyInput, PlayerSnapshotOutput, ExecutionContext> player = context.tool(BuiltinTools.PLAYER, () -> new PlayerQueryTool(context.get(ContextTypes.GAME)).tool());
         SignIns signIns = service(context);
-        OfflineSignIn offline = new OfflineSignIn(context.get(ContextTypes.CATALOGS), this.offline);
+        ProgressionProfile profile = this.progressionProfile
+                .map(id -> context.get(ContextTypes.GAME).server().registryAccess().lookupOrThrow(SystemResourceKeys.PROGRESSION_PROFILE)
+                        .getOptional(id).orElseThrow(() -> new IllegalArgumentException("Unknown progression profile " + id + " for " + context.id())))
+                .orElseGet(() -> new ProgressionProfile(this.offline));
+        OfflineSignIn offline = new OfflineSignIn(context.get(ContextTypes.CATALOGS), profile);
         return List.of(new SignInModule(context.get(ContextTypes.CATALOGS), signIns, offline, this.rules, player,
                         new SignInCreditTool(context.get(ContextTypes.CATALOGS), signIns, offline, this.rules, context.id()).tool()),
                 new SignInStatusModule(context.get(ContextTypes.CATALOGS), signIns, offline, this.rules));

@@ -30,6 +30,13 @@
             {
               "type": "system:button",
               "click": "local",
+              "value": "upgrade",
+              "style": "workspace_controls_action",
+              "text": "{{tr:system.action.upgrade_quote}}"
+            },
+            {
+              "type": "system:button",
+              "click": "local",
               "value": "salvage",
               "style": "workspace_controls_action",
               "text": "{{tr:system.action.salvage_quote}}"

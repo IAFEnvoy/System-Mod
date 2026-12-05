@@ -38,6 +38,7 @@ public final class SystemClientModules {
     public static final QuestSystemClientModule FTB_QUESTS = register("ftb_quests", new QuestSystemClientModule());
     public static final SearchSystemClientModule SEARCH = register("web_search", new SearchSystemClientModule());
     public static final CollectionSystemClientModule COLLECTION = register("collection", new CollectionSystemClientModule());
+    public static final IntelSystemClientModule INTEL = register("intel", new IntelSystemClientModule());
 
     private SystemClientModules() {
     }

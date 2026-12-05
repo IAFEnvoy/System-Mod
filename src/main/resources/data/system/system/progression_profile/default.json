@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "percentile": 0.9,
+    "lower_factor": 0.8,
+    "upper_factor": 1.3,
+    "recipes": true
+  }
+}

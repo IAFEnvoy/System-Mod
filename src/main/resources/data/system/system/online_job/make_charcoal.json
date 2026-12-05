@@ -2,6 +2,7 @@
   "label": "system.jobs.make_charcoal",
   "description": "system.jobs.make_charcoal.description",
   "duration": 120,
+  "offline_seconds": 60,
   "costs": [
     {
       "type": "saturn:item",

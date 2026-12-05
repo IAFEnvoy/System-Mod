@@ -47,11 +47,14 @@ public record ItemSourceOutput(String item, String scope, List<ItemSource> sourc
                 .put("item_id", this.item).put("truncated", this.truncated);
         return builder.list("sources", this.sources, (prefix, source) -> {
             String category = switch (source.kind()) {
-                case "tag", "loot" -> source.kind();
+                case "tag", "loot", "pack" -> source.kind();
                 default -> "recipe";
             };
             builder.put(prefix + "category", category).put(prefix + "source", source).put(prefix + "id", source.id());
-            for (String type : List.of("recipe", "loot", "tag")) builder.enable(prefix + type, type.equals(category));
+            builder.put(prefix + "category_label", Component.translatable("system.ui.source_category_" + category));
+            // Data pack sources use the same slot layout, in a separate dynamic tab.
+            builder.enable(prefix + "recipe", category.equals("recipe") || category.equals("pack"));
+            for (String type : List.of("loot", "tag")) builder.enable(prefix + type, type.equals(category));
             builder.put(prefix + "notes", CardBuilder.join(source.notes().stream().<Component>map(note -> {
                 if (note.equals("requires_fuel")) return Component.translatable("system.ui.source_fuel");
                 for (String key : List.of("weight", "quality", "tag"))

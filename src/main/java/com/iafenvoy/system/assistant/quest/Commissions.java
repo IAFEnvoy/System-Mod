@@ -12,12 +12,14 @@ import com.iafenvoy.system.assistant.MinecraftTools;
 import com.iafenvoy.system.assistant.calendar.BusinessCalendar;
 import com.iafenvoy.system.assistant.catalog.CatalogAccess;
 import com.iafenvoy.system.assistant.commerce.CommerceCosts;
+import com.iafenvoy.system.assistant.progress.PlayerFacts;
 import com.iafenvoy.system.assistant.space.SpaceTransfer;
 import com.iafenvoy.system.data.card.SpeechContent;
 import com.iafenvoy.system.data.catalog.CommissionDefinition;
 import com.iafenvoy.system.data.catalog.ShopPurchaseLimit;
 import com.iafenvoy.system.data.input.*;
 import com.iafenvoy.system.data.output.*;
+import com.iafenvoy.system.data.progress.PlayerFact;
 import com.iafenvoy.system.data.space.SpaceContentType;
 import com.iafenvoy.system.data.store.CommissionRun;
 import com.iafenvoy.system.data.store.Delivery;
@@ -71,6 +73,8 @@ public final class Commissions implements QuestProvider.Lifecycle, QuestProvider
         final Identifier definition;
         final String run;
         volatile long completedAt;
+        PlayerFact fact;
+        List<PlayerFacts.Award> awards = List.of();
         final ZoneId zone;
         final AtomicBoolean touched = new AtomicBoolean(), saving = new AtomicBoolean();
         final CompletableFuture<Void> result = new CompletableFuture<>();
@@ -353,8 +357,11 @@ public final class Commissions implements QuestProvider.Lifecycle, QuestProvider
                     SpaceTransfer transfer = new SpaceTransfer(player);
                     accepted.definition().value().reward().stacks().forEach(stack ->
                             SpaceContentType.of(stack.content()).prepareReward(stack.content(), stack.amount(), transfer));
-                    quote.payment().pay(player, settlement.touched);
                     settlement.completedAt = System.currentTimeMillis();
+                    settlement.fact = new PlayerFact(PlayerFacts.COMMISSION_COMPLETED, id, id.toString(),
+                            settlement.run, settlement.completedAt);
+                    settlement.awards = PlayerFacts.prepare(player, settlement.fact);
+                    quote.payment().pay(player, settlement.touched);
                     return true;
                 }).whenComplete((_, error) -> {
                     if (error != null)
@@ -380,9 +387,10 @@ public final class Commissions implements QuestProvider.Lifecycle, QuestProvider
             CommissionDataStorage storage = ModuleData.get(data, CommissionSystemModule.STORAGE);
             CommissionRun run = storage.entry(settlement.definition).run().orElseThrow();
             if (!run.id().equals(settlement.run)) throw new AgentException(AgentFailure.STALE_REFERENCE);
-            if (settlement.error == null)
+            if (settlement.error == null) {
                 storage.complete(settlement.definition, settlement.run, settlement.completedAt, settlement.zone);
-            else {
+                PlayerFacts.record(data, settlement.fact, settlement.awards);
+            } else {
                 SpaceDataStorage space = ModuleData.get(data, SpaceSystemModule.STORAGE);
                 if (settlement.touched.get()) space.setDeliveryState("commission:" + run.id(), "PAYMENT_UNKNOWN");
                 else space.removeDelivery("commission:" + run.id());

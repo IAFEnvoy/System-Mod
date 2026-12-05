@@ -65,6 +65,8 @@ public record OnlineJobsOutput(List<PersistHolder<OnlineJobEntry>> jobs, List<On
                 .put(prefix + "cost", this.prices.containsKey(job.id()) ? PaymentQuote.describe(this.prices.get(job.id())) : Component.empty())
                 .enable(prefix + "condition_unmet", this.lockedJobs.contains(job.id()))
                 .put(prefix + "duration", Component.translatable("system.jobs.duration", job.value().duration()))
+                .enable(prefix + "offline", job.value().offlineSeconds() > 0)
+                .put(prefix + "offline_cap", Component.translatable("system.jobs.offline_cap", job.value().offlineSeconds()))
                 .put(prefix + "items", job.value().items().stream().limit(2).map(ItemPreviewOutput::of).toList()));
         // Keep job actions first so grid indices address the matching action.
         for (int index = 0; index < this.jobs.size(); index++) {
@@ -82,6 +84,8 @@ public record OnlineJobsOutput(List<PersistHolder<OnlineJobEntry>> jobs, List<On
                     .put(prefix + "cost", PaymentQuote.describe(current.price()))
                     .put(prefix + "status", status(current))
                     .put(prefix + "time", Component.translatable("system.jobs.progress", current.elapsed() / 20, current.job().value().duration()))
+                    .enable(prefix + "offline", current.job().value().offlineSeconds() > 0)
+                    .put(prefix + "offline_cap", Component.translatable("system.jobs.offline_cap", current.job().value().offlineSeconds()))
                     .put(prefix + "progress", 100.0 * current.elapsed() / current.job().value().ticks())
                     .enable(prefix + "progress_visible", current.state() == OnlineJobRun.State.RUNNING)
                     .enable(prefix + "can_claim", current.ready() && !current.claimed())

@@ -10,7 +10,7 @@
 
 新增的本地玩法定义见[装备工坊](workshop.md)和[在线作业](online-jobs.md)。工坊在模块 server 内配置维修 Saturn Cost，并用 `salvage` 选择服务端 `system:salvage_rule` 注册表的 ID／tag；分解输入、条件、费用与动态产出见[装备分解](salvage.md)。作业使用独立原生数据包注册表与 tag，`jobs` 可选项支持 ID/tag/混合数组。二者均有同名内置模块，并加入默认模块 tag。[物品鉴定](item-inspection.md)属于已有 items 模块。
 
-旧的 `SystemFunction` 执行机制已移除。执行预算、模型连接、本地路由和成就规则分别来自服务端 `config/system/` 中的 `system-agent.json`、`system-model.json`、`system-semantic.json` 和 `system-advancements.json`；系统名称与介绍使用下述新的系统定义注册表，签到奖励池、商城目录、抽奖奖池和模型提示词仍有独立的数据包入口。客户端不能提供价格、商品内容、抽奖权重或触发规则。
+执行预算、模型连接和路由开关来自服务端 `config/system/`。系统定义、签到奖励池、商城目录、抽奖奖池、成就触发规则和模型提示词有各自的数据包入口。旧的 `system-advancements.json` 仍可读取，数据包里的同 ID 规则优先。
 
 完整示例见 [执行预算](../examples/agent/system-agent.json)、[模型连接](../examples/agent/system-model.json)、[本地路由](../examples/agent/system-semantic.json) 和 [成就规则](../examples/agent/system-advancements.json)。首次初始化会从 JAR 内 `defaults/` 复制各默认文件，修改后正常重启。凭据类型、字段值及用途绑定统一保存在私有 `system-api.json`，不进入数据包，见[统一 API 管理](api-management.md)。默认 DeepSeek 与其他 OpenAI 兼容服务的配置见 [模型接口与 DeepSeek 兼容](model-api.md)。
 
@@ -411,7 +411,7 @@ Saturn 逐项模拟后按列表顺序扣款，不合并重复或重叠的需求�
 
 ## 成就规则
 
-把 [成就规则示例](../examples/agent/system-advancements.json) 的 `rules` 填入 `config/system/system-advancements.json`。默认文件为 `{"rules":[]}`，示例不会自动启用。每条规则的字段为：
+把 [成就规则示例](../examples/agent/system-advancements.json) 的 `rules` 填入 `config/system/system-advancements.json`。默认文件为 `{"rules":[]}`，示例不会自动启用。发布包也支持数据包注册表 `system:advancement_rule`，适合随整合包一起发布。
 
 | 字段 | 内容 |
 | --- | --- |
@@ -435,7 +435,52 @@ Saturn 逐项模拟后按列表顺序扣款，不合并重复或重叠的需求�
 }
 ```
 
-已有成就默认只建立基线，不追溯补发。规则/成就去重记录不随聊天删除，也不随重启清除。更改规则目标、移除规则或删除去重记录会改变业务语义，需要管理员审查；当前无自动历史补发和热重载。
+已有成就默认只建立基线，不追溯补发。规则和成就的去重记录随玩家存档保存。新增或变更数据包规则需要重新打开世界或重启服务端。
+
+### 数据包成就规则
+
+路径为 `data/<namespace>/system/advancement_rule/<path>.json`，条目 ID 会作为规则 ID。规则使用 Saturn 的 `advancement_completed` 触发器，触发器必须包含具体的原版成就 ID。
+
+```json
+{
+  "trigger": {
+    "type": "saturn:advancement_completed",
+    "advancement": "minecraft:story/mine_diamond"
+  },
+  "action": {
+    "moduleId": "system:advancement_followup",
+    "featureId": "example:diamond_milestone",
+    "rewardId": "example:diamond_reward"
+  }
+}
+```
+
+迁移时沿用旧规则 ID 和成就 ID，原有基线和去重记录会继续生效。相同 ID 的数据包条目覆盖配置文件规则，设置 `enabled: false` 可以关闭旧规则。`featureId` 保存独立解锁标记，可通过 `{"type":"system:has_feature","feature":"example:diamond_milestone"}` 作为系统模块、情报、商品或其他条目的 Saturn 条件。`rewardId` 引用当前系统可用的签到奖励目录条目，用于固定入账。
+
+## FTB 任务分类
+
+可选的 FTB Quests 分类注册表为 `system:ftb_quest_role`，路径为 `data/<namespace>/system/ftb_quest_role/<path>.json`。它用于覆盖说明书、普通任务和新手礼包的显示分类，避免根据任务目标和奖励类型猜测。
+
+```json
+{
+  "role": "guide",
+  "chapters": ["5A71080000000000"],
+  "quests": ["5A71080001000000"],
+  "order": 20
+}
+```
+
+`role` 支持 `normal`、`guide`、`starter_gift` 和 `excluded`。ID 使用 FTB 任务文件中的十六进制字符串，章节和任务都可以填写。相同对象命中多条规则时使用 `order` 较高的一条，任务级规则优先于章节级规则。没有显式分类的任务继续使用原有识别逻辑。规则只改变 System 的列表、说明书和通知分类，不改变 FTB 原生进度和奖励。
+
+## 进度估值与维修规则
+
+离线签到和无限商城通过 `progression_profile` 引用共享进度配置，统一设置分位数、估值区间、配方采样和阶段上下界。详见[进度估值配置](sign-in.md#共享进度估值配置)。
+
+工坊的 `repairs` 可以引用维修规则的 ID、tag 或混合数组。规则按物品谓词匹配，支持费用、修复量公式、优先级和条目条件，见[维修规则](workshop.md#维修规则)。
+
+## 数据包物品来源
+
+使用 `system:item_source` 补充机器、任务奖励或商人兑换的输入、输出、说明和可见条件。字段和例子见[数据包物品来源](item-inspection.md#数据包来源)。
 
 ## 策略覆盖
 

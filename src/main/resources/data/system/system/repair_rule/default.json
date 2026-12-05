@@ -1,0 +1,10 @@
+{
+  "item": {},
+  "costs": [
+    {
+      "type": "system:currency",
+      "currency": "system:coin",
+      "amount": 12
+    }
+  ]
+}

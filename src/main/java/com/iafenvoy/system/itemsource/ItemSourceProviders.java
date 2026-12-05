@@ -3,10 +3,12 @@ package com.iafenvoy.system.itemsource;
 import com.iafenvoy.system.SystemMod;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Process-wide registry of source providers, ordered by ID so the JSON is stable between runs.
@@ -26,6 +28,7 @@ public final class ItemSourceProviders {
         register(new RecipeItemSourceProvider());
         register(new LootItemSourceProvider());
         register(new TagItemSourceProvider());
+        register(new PackItemSourceProvider());
     }
 
     private ItemSourceProviders() {
@@ -76,12 +79,20 @@ public final class ItemSourceProviders {
      * Runs every matching provider in ID order. A broken optional integration must not disable item sources as a whole.
      */
     public static List<ItemSource> find(ServerLevel level, Item item, String scope) {
+        return find(scope, provider -> provider.find(level, item));
+    }
+
+    public static List<ItemSource> find(ServerPlayer player, Item item, String scope) {
+        return find(scope, provider -> provider.find(player, item));
+    }
+
+    private static List<ItemSource> find(String scope, Function<ItemSourceProvider, List<ItemSource>> lookup) {
         String normalized = normalize(scope);
         List<ItemSource> sources = new ArrayList<>();
         for (ItemSourceProvider provider : sorted()) {
             if (!normalized.isEmpty() && !matches(provider.id(), normalized)) continue;
             try {
-                sources.addAll(provider.find(level, item));
+                sources.addAll(lookup.apply(provider));
             } catch (RuntimeException | LinkageError error) {
                 SystemMod.LOGGER.error("Item source provider {} failed", provider.id(), error);
             }

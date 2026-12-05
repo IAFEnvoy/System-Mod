@@ -5,6 +5,7 @@ import com.iafenvoy.saturn.util.codec.RegistryCodecs;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
 import com.iafenvoy.system.assistant.jobs.OnlineJobs;
+import com.iafenvoy.system.assistant.jobs.OnlineJobsRuntime;
 import com.iafenvoy.system.assistant.tool.jobs.JobCancelTool;
 import com.iafenvoy.system.assistant.tool.jobs.JobClaimTool;
 import com.iafenvoy.system.assistant.tool.jobs.JobStartTool;
@@ -25,7 +26,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 
 import java.util.List;
@@ -67,12 +67,8 @@ public record OnlineJobsSystemModule(
 
     @Override
     public PlayerModule runtime(ModuleContext context) {
-        return new PlayerModule() {
-            @Override
-            public Session login(ServerPlayer player) {
-                return data -> ModuleData.get(data, STORAGE).recover();
-            }
-        };
+        return context.sharedRuntime(OnlineJobsRuntime.class,
+                () -> new OnlineJobsRuntime(context.engine(), context.get(ContextTypes.GAME).server()));
     }
 
     @Override

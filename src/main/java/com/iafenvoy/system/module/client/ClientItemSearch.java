@@ -34,6 +34,9 @@ public final class ClientItemSearch {
             else if (event.action().equals(new ShopQueryInput("", 0).id())) action = new ShopQueryInput(text, offset);
             else if (event.action().equals(new BuybackQueryInput("", 0).id()))
                 action = new BuybackQueryInput(text, offset);
+            else if (event.action().equals(new CollectionQueryInput("", 0).id()))
+                action = new CollectionQueryInput(event.arguments().getOrDefault("collection", ""), offset, text,
+                        Boolean.parseBoolean(event.arguments().getOrDefault("missing_only", "false")), Optional.empty());
             else if (event.action().equals(new LotteryQueryInput("", 0).id()))
                 action = new LotteryQueryInput(text, offset, Integer.parseInt(event.arguments().getOrDefault("item_offset", "0")), Optional.empty());
             else if (event.action().equals(new ItemSourceQueryInput("", "").id()))

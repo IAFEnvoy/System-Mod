@@ -14,7 +14,7 @@ import com.iafenvoy.system.data.catalog.*;
 import com.iafenvoy.system.data.cost.CurrencyCost;
 import com.iafenvoy.system.data.output.ShopPurchaseLimitOutput;
 import com.iafenvoy.system.data.progression.ProgressionEstimate;
-import com.iafenvoy.system.data.progression.ProgressionSettings;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
 import com.iafenvoy.system.data.space.CurrencySpaceContent;
 import com.iafenvoy.system.data.space.ItemSpaceContent;
 import com.iafenvoy.system.data.space.SpaceStack;
@@ -38,15 +38,15 @@ public final class ValueShopContribution implements ShopContribution {
     private final Identifier owner;
     private final ValueCommerceSettings settings;
     private final ShopTrade trade;
-    private final double ceilingMultiplier;
+    private final Optional<ProgressionProfile> progression;
     private final String prefix;
     private final ItemSearches searches;
 
-    public ValueShopContribution(Identifier owner, ValueCommerceSettings settings, ShopTrade trade, double ceilingMultiplier, ItemSearches searches) {
+    public ValueShopContribution(Identifier owner, ValueCommerceSettings settings, ShopTrade trade, Optional<ProgressionProfile> progression, ItemSearches searches) {
         this.owner = owner;
         this.settings = settings;
         this.trade = trade;
-        this.ceilingMultiplier = ceilingMultiplier;
+        this.progression = progression;
         this.searches = searches;
         this.prefix = "generated/" + owner.getPath() + "/" + trade.getSerializedName() + "/";
     }
@@ -74,11 +74,10 @@ public final class ValueShopContribution implements ShopContribution {
                 .flatMap(Optional::stream).distinct().toList();
         if (!request.ids().isEmpty() && targets.isEmpty()) return List.of();
         double ceiling = Double.MAX_VALUE;
-        if (this.trade == ShopTrade.PURCHASE) {
-            ProgressionEstimate progression = PlayerProgression.estimate(player, new ProgressionSettings(0.9,
-                    Math.min(1, this.ceilingMultiplier), this.ceilingMultiplier, true));
-            if (progression.value() <= 0) return List.of();
-            ceiling = progression.upper();
+        if (this.progression.isPresent()) {
+            ProgressionEstimate estimate = PlayerProgression.estimate(player, this.progression.orElseThrow());
+            if (estimate.value() <= 0) return List.of();
+            ceiling = estimate.upper();
         }
         List<ShopOffer> blockers = this.settings.hideFixed() ? fixed.offers().stream()
                 .filter(offer -> offer instanceof ShopOffer.Fixed && offer.value().trade() == this.trade)

@@ -3,6 +3,7 @@ package com.iafenvoy.system.module.builtin.knowledge;
 import com.iafenvoy.assistant.tool.ToolRegistry;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
+import com.iafenvoy.system.assistant.knowledge.IntelCatalog;
 import com.iafenvoy.system.data.database.AgentDatabase;
 import com.iafenvoy.system.data.database.AgentDatabases;
 import com.iafenvoy.system.data.database.DatabaseTable;
@@ -25,12 +26,12 @@ import java.util.stream.Collectors;
  * The public knowledge corpus and current player's private corpus share the same local query operation.
  */
 public record DatabaseQueryTool(
-        AgentDatabases databases) implements ToolRegistry.Handler<DatabaseQueryInput, DatabaseQueryOutput, ExecutionContext> {
+        AgentDatabases databases, IntelCatalog intel) implements ToolRegistry.Handler<DatabaseQueryInput, DatabaseQueryOutput, ExecutionContext> {
     public static final DatabaseTable<List<KnowledgeIndex.Document>> KNOWLEDGE = AgentDatabase.documents(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "knowledge"));
 
     public ToolRegistry.Tool<DatabaseQueryInput, DatabaseQueryOutput, ExecutionContext> tool() {
         return new ToolRegistry.Tool<>(BuiltinTools.DATABASE_QUERY, false, true, false, this)
-                .forReasoning("Query the current player's private knowledge, shared knowledge and authorized quest manuals.");
+                .forReasoning("Query the current player's private knowledge, shared knowledge, authorized pack intel and quest manuals.");
     }
 
     @Override
@@ -40,6 +41,7 @@ public record DatabaseQueryTool(
             List<DatabaseQueryOutput.Source> sources = new ArrayList<>();
             this.query(this.databases.player(context.player()), "player", context, input, sources);
             this.query(this.databases.shared(), "shared", context, input, sources);
+            sources.addAll(this.intel.query(context, input.query()));
             // FTB's shared raw corpus is never scanned directly: its exported tool checks native visibility.
             if (context.toolAvailable(BuiltinTools.QUEST_GUIDE)) {
                 QuestGuideOutput guides = context.tool(BuiltinTools.QUEST_GUIDE, "knowledge/ftb", new QuestGuideInput(input.query()));

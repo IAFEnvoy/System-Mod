@@ -36,6 +36,8 @@ public final class SystemActionTypes {
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<ItemInspectInput>> ITEM_INSPECT_ACTION = REGISTRY.register("item_inspect", () -> ItemInspectInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<RepairQuoteInput>> REPAIR_QUOTE_ACTION = REGISTRY.register("repair_quote", () -> RepairQuoteInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<RepairConfirmInput>> REPAIR_CONFIRM_ACTION = REGISTRY.register("repair_confirm", () -> RepairConfirmInput.CODEC);
+    public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<UpgradeQuoteInput>> UPGRADE_QUOTE = REGISTRY.register("upgrade_quote", () -> UpgradeQuoteInput.CODEC);
+    public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<UpgradeConfirmInput>> UPGRADE_CONFIRM = REGISTRY.register("upgrade_confirm", () -> UpgradeConfirmInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<SalvageQuoteInput>> SALVAGE_QUOTE = REGISTRY.register("salvage_quote", () -> SalvageQuoteInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<SalvageConfirmInput>> SALVAGE_CONFIRM = REGISTRY.register("salvage_confirm", () -> SalvageConfirmInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<SalvageCancelInput>> SALVAGE_CANCEL = REGISTRY.register("salvage_cancel", () -> SalvageCancelInput.CODEC);
@@ -67,5 +69,6 @@ public final class SystemActionTypes {
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<RecordQueryInput>> RECORD_QUERY = REGISTRY.register("record_query", () -> RecordQueryInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<RecordClaimInput>> RECORD_CLAIM = REGISTRY.register("record_claim", () -> RecordClaimInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<CollectionQueryInput>> COLLECTION_QUERY = REGISTRY.register("collection_query", () -> CollectionQueryInput.CODEC);
+    public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<IntelQueryInput>> INTEL = REGISTRY.register("intel", () -> IntelQueryInput.CODEC);
     public static final DeferredHolder<MapCodec<? extends AgentAction>, MapCodec<CollectionRegisterInput>> COLLECTION_REGISTER = REGISTRY.register("collection_register", () -> CollectionRegisterInput.CODEC);
 }

@@ -6,6 +6,7 @@
   "server": {
     "type": "system:signin",
     "rewards": "#system:default",
+    "progression_profile": "system:default",
     "rules": {
       "milestones": [
         {

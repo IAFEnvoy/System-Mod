@@ -387,7 +387,7 @@ p {
     left: 0;
     width: 196px;
     display: block;
-    padding: 32px 14px 24px;
+    padding: 8px 14px 24px;
     border-right: 1px solid var(--assistant-line-soft);
     background-color: var(--assistant-surface-deep);
     overflow: hidden;
@@ -396,7 +396,7 @@ p {
 #sidebar_navigation {
     /* The inset viewport clips rows and native icons before they reach the window frame. */
     position: absolute;
-    top: 32px;
+    top: 8px;
     right: 8px;
     bottom: 24px;
     left: 14px;
@@ -3049,11 +3049,10 @@ button.assistant_switch:disabled {
 
     #sidebar {
         width: 145px;
-        padding: 24px 8px;
+        padding: 8px 8px 24px;
     }
 
     #sidebar_navigation {
-        top: 24px;
         right: 4px;
         left: 8px;
         padding-right: 4px;

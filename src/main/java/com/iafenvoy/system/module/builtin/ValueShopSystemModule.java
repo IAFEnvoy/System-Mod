@@ -4,23 +4,31 @@ import com.iafenvoy.system.assistant.commerce.ShopContribution;
 import com.iafenvoy.system.assistant.commerce.ValueShopContribution;
 import com.iafenvoy.system.data.catalog.ShopTrade;
 import com.iafenvoy.system.data.catalog.ValueCommerceSettings;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
+import com.iafenvoy.system.data.progression.ProgressionSettings;
 import com.iafenvoy.system.module.ContextTypes;
 import com.iafenvoy.system.module.MergeableModule;
 import com.iafenvoy.system.module.ModuleContext;
 import com.iafenvoy.system.module.SharedModule;
 import com.iafenvoy.system.module.builtin.shop.ShopMergeRuntime;
 import com.iafenvoy.system.module.merge.MergeType;
+import com.iafenvoy.system.registry.SystemResourceKeys;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
+
+import java.util.Optional;
 
 /**
  * Infinite system sales, bounded by the player's P90; stock is expanded only by a search.
  */
 public record ValueShopSystemModule(ValueCommerceSettings settings,
-                                    double ceilingMultiplier) implements SharedModule, MergeableModule<ShopContribution> {
+                                    Optional<Double> ceilingMultiplier,
+                                    Optional<Identifier> progressionProfile) implements SharedModule, MergeableModule<ShopContribution> {
     public static final MapCodec<ValueShopSystemModule> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             ValueCommerceSettings.CODEC.forGetter(ValueShopSystemModule::settings),
-            ValueCommerceSettings.MULTIPLIER.optionalFieldOf("ceiling_multiplier", 1.3).forGetter(ValueShopSystemModule::ceilingMultiplier)
+            ValueCommerceSettings.MULTIPLIER.optionalFieldOf("ceiling_multiplier").forGetter(ValueShopSystemModule::ceilingMultiplier),
+            Identifier.CODEC.optionalFieldOf("progression_profile").forGetter(ValueShopSystemModule::progressionProfile)
     ).apply(i, ValueShopSystemModule::new));
 
     @Override
@@ -35,6 +43,11 @@ public record ValueShopSystemModule(ValueCommerceSettings settings,
 
     @Override
     public ShopContribution contribution(ModuleContext context) {
-        return new ValueShopContribution(context.id(), this.settings, ShopTrade.PURCHASE, this.ceilingMultiplier, context.get(ContextTypes.ITEM_SEARCH));
+        ProgressionProfile profile = this.progressionProfile
+                .map(id -> context.get(ContextTypes.GAME).server().registryAccess().lookupOrThrow(SystemResourceKeys.PROGRESSION_PROFILE)
+                        .getOptional(id).orElseThrow(() -> new IllegalArgumentException("Unknown progression profile " + id + " for " + context.id())))
+                .orElseGet(() -> new ProgressionProfile(ProgressionSettings.DEFAULT));
+        if (this.ceilingMultiplier.isPresent()) profile = profile.withUpperFactor(this.ceilingMultiplier.orElseThrow());
+        return new ValueShopContribution(context.id(), this.settings, ShopTrade.PURCHASE, Optional.of(profile), context.get(ContextTypes.ITEM_SEARCH));
     }
 }

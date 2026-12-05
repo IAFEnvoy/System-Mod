@@ -2,6 +2,7 @@ package com.iafenvoy.system.itemsource;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 
 import java.util.List;
@@ -24,4 +25,8 @@ public interface ItemSourceProvider {
      * @return every known source of {@code item}; an empty list when this provider has nothing to say
      */
     List<ItemSource> find(ServerLevel level, Item item);
+
+    default List<ItemSource> find(ServerPlayer player, Item item) {
+        return this.find(player.level(), item);
+    }
 }

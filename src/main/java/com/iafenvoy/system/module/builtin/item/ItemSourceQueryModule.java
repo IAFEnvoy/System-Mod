@@ -34,7 +34,7 @@ public final class ItemSourceQueryModule extends AbstractAgentModule<ItemSourceQ
     private final ItemNameIndex names;
 
     public ItemSourceQueryModule(ToolRegistry.Tool<ItemSourceQueryInput, ItemSourceOutput, ExecutionContext> sources, ToolRegistry.Tool<ItemQueryInput, ItemPageOutput, ExecutionContext> items, ItemNameIndex names) {
-        super(ItemSourceQueryInput.CODEC, "Find recipe, loot or item tag sources for a known item registry ID or an item search query.", List.of(sources, items), true, false, ExecutionPolicy.quick(2, 0));
+        super(ItemSourceQueryInput.CODEC, "Find recipes, loot, item tags and pack-defined sources for an item.", List.of(sources, items), true, false, ExecutionPolicy.quick(2, 0));
         this.names = names;
     }
 

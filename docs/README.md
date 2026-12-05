@@ -24,6 +24,7 @@
 | [活动时间窗口](activity-windows.md) | 共用日期／星期／时段规则、跨午夜、状态展示及新增资格复核 |
 | [每日签到与本地进度评估](sign-in.md) | 固定循环、累计／连续／周月计数与里程碑，离线 / AI 路径及 Evaluate P90 / P95 |
 | [成就总览与系列](achievements.md) | 数据驱动累计成就、系列统计、进度和幂等领奖 |
+| [情报与本地线索](intel.md) | 数据包多语言情报、条件解锁、浏览及离线搜索 |
 | [收藏图鉴](collections.md) | 数据包系列与物品谓词、无消耗登记、分页进度及里程碑领奖 |
 | [事实记录、里程碑与任务积分](progress-rewards.md) | 可信服务端事件、永久去重、周期奖励、领奖恢复与 FTBQ 任务积分 |
 | [商城周期轮换](shop-rotation.md) | 日／周／月固定选品、共享／个人库存、刷新时间与跨周期报价校验 |
@@ -37,13 +38,13 @@
 | [多选一奖励](reward-choices.md) | 通用选择包、候选快照、永久确认票据、空间预留与资源包卡片 |
 | [传送锚点](teleport-anchors.md) | 私人／公共目的地、公式容量、传送费用、安全落点、跨维度与冷却 |
 | [主手物品鉴定](item-inspection.md) | 实际物品、耐久与附魔快照，获取来源入口 |
-| [装备工坊](workshop.md) | 主手维修与分解入口、Saturn Cost 付款和目标保护 |
+| [装备工坊](workshop.md) | 按装备配置维修、强化和分解规则，费用与目标复核 |
 | [装备分解](salvage.md) | 分解规则注册表、耐久／附魔／Evaluate 数量公式、确认与持久订单；[设计推导](salvage-design.md) |
-| [在线作业](online-jobs.md) | 数据驱动生产表、材料投入确认、串行作业队列、异常核对与独立领取 |
+| [在线作业](online-jobs.md) | 数据驱动生产表、串行队列、有限离线进度与独立领取 |
 | [系统币与多币种钱包](economy.md) | 币种定义、余额、管理员指令、Saturn Cost、实体 action/condition |
 | [物品相对价值 API](evaluate-api.md) | 内嵌 Evaluate、服务端查询入口、未知值、组件匹配、重载及 Java 估值器扩展 |
 | [客户端物品检索](item-search.md) | 原版 SearchTree 名称／tooltip 检索、组件候选、分批传输与服务端校验 |
-| [物品来源卡片](feature-modules.md#物品来源查询) | 本地配方 / 掉落 / 标签查询、材料格与产物图标、候选 tooltip、独立翻页及覆盖范围 |
+| [物品来源卡片](item-inspection.md#数据包来源) | 本地配方、掉落、标签和整合包自定义来源 |
 | [FTB Quests 跨版本修复记录](ftb-quests-porting.md) | 1.21.1 标题 / 勾选礼包 / 领奖修复，以及待同步到 26.1.2 的入口与 API 差异 |
 | [FTB 本地说明书检索](quest-guides.md) | 勾选说明任务收录、纯 Java 稀疏向量索引、查询入口、可见性与存档缓存 |
 | [FTBQ 开发任务集](test-quests.md) | 12 章 80 任务、开发配置安装、分页 / 图钉 / 提交 / 解锁通知 / 说明书检查 |

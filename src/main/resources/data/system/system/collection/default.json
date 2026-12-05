@@ -1,6 +1,7 @@
 {
   "label": "system.collection.default.label",
   "description": "system.collection.default.description",
+  "auto_register": ["pickup", "craft"],
   "entries": [
     {
       "id": "system:coal",

@@ -1,0 +1,35 @@
+{
+  "label": {
+    "text": "测试营地兑换 / Test camp exchange"
+  },
+  "description": {
+    "text": "此条目演示整合包补充的非配方来源。"
+  },
+  "stations": [
+    "minecraft:barrel"
+  ],
+  "inputs": [
+    {
+      "items": [
+        {
+          "id": "minecraft:emerald"
+        }
+      ],
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "items": [
+        {
+          "id": "minecraft:iron_ingot"
+        }
+      ],
+      "count": 4
+    }
+  ],
+  "condition": {
+    "type": "system:has_feature",
+    "feature": "system_test:diamond_milestone"
+  }
+}

@@ -6,6 +6,7 @@ import com.iafenvoy.saturn.util.codec.RegistryCodecs;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.execution.ExecutionContext;
 import com.iafenvoy.system.assistant.collection.Collections;
+import com.iafenvoy.system.assistant.collection.CollectionEvents;
 import com.iafenvoy.system.data.card.CardUpdate;
 import com.iafenvoy.system.data.catalog.CollectionDefinition;
 import com.iafenvoy.system.data.input.CollectionQueryInput;
@@ -15,6 +16,7 @@ import com.iafenvoy.system.module.CatalogModule;
 import com.iafenvoy.system.module.ContextTypes;
 import com.iafenvoy.system.module.ModuleContext;
 import com.iafenvoy.system.module.ModuleStorage;
+import com.iafenvoy.system.module.PlayerModule;
 import com.iafenvoy.system.module.builtin.collection.CollectionQueryModule;
 import com.iafenvoy.system.module.builtin.collection.CollectionRegisterModule;
 import com.iafenvoy.system.module.builtin.storage.CollectionDataStorage;
@@ -63,8 +65,13 @@ public record CollectionSystemModule(
     }
 
     @Override
+    public PlayerModule runtime(ModuleContext context) {
+        return context.sharedRuntime(CollectionEvents.class, () -> new CollectionEvents(context));
+    }
+
+    @Override
     public List<AgentModule<?, ExecutionContext, CardUpdate>> workflows(ModuleContext context) {
-        Collections service = new Collections(context.engine(), context.get(ContextTypes.GAME), this);
+        Collections service = new Collections(context.engine(), context.get(ContextTypes.GAME), this, context.get(ContextTypes.ITEM_SEARCH));
         ToolRegistry.Tool<CollectionQueryInput, CollectionOutput, ExecutionContext> query = new ToolRegistry.Tool<>(BuiltinTools.COLLECTION_QUERY, false, true, false, service::query);
         ToolRegistry.Tool<CollectionRegisterInput, CollectionOutput, ExecutionContext> register = new ToolRegistry.Tool<>(BuiltinTools.COLLECTION_REGISTER, true, true, false, service::register);
         return List.of(new CollectionQueryModule(query), new CollectionRegisterModule(register));

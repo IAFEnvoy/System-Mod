@@ -35,4 +35,5 @@ public final class SystemServerModules {
     public static final DeferredHolder<MapCodec<? extends ServerModule>, MapCodec<QuestSystemModule>> FTB_QUESTS = REGISTRY.register("ftb_quests", () -> QuestSystemModule.CODEC);
     public static final DeferredHolder<MapCodec<? extends ServerModule>, MapCodec<SearchSystemModule>> SEARCH = REGISTRY.register("web_search", () -> SearchSystemModule.CODEC);
     public static final DeferredHolder<MapCodec<? extends ServerModule>, MapCodec<CollectionSystemModule>> COLLECTION = REGISTRY.register("collection", () -> CollectionSystemModule.CODEC);
+    public static final DeferredHolder<MapCodec<? extends ServerModule>, MapCodec<IntelSystemModule>> INTEL = REGISTRY.register("intel", () -> IntelSystemModule.CODEC);
 }

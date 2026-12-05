@@ -13,3 +13,30 @@
 | 客户端模板 | `assets/system/cards/item_inspection.json` |
 
 物品组件中的附魔、药水等可能引用数据包注册表。FileAgentStore 通过 `AgentStore.codec` 绑定当前世界的 RegistryOps；业务文件、聊天历史、大小估算、模型观察和写操作回执共用该上下文。网络继续使用已有的带注册表 StreamCodec。上下文随服务端存储实例创建和释放，不使用全局注册表缓存。
+
+## 数据包来源
+
+除了配方、战利品和标签，整合包可以通过 `system:item_source` 注册表补充自定义来源。来源条目由物品输出、输入槽、机器物品和条目条件组成，查询时与内置来源合并。它只负责展示，不会创建物品或执行兑换。
+
+将条目放在 `data/<namespace>/system/item_source/<path>.json`。物品来源卡片会把可见条目放在“整合包来源”分类。系统输入框可使用 `/recipe minecraft:iron_ingot pack` 直接查看这一类。
+
+```json
+{
+  "label": { "text": "营地兑换" },
+  "description": { "text": "在探索者营地向商人兑换。" },
+  "stations": ["minecraft:barrel"],
+  "inputs": [{ "items": [{ "id": "minecraft:emerald" }], "count": 2 }],
+  "outputs": [{ "items": [{ "id": "minecraft:iron_ingot" }], "count": 4 }],
+  "condition": { "type": "system:has_feature", "feature": "example:camp_discovered" }
+}
+```
+
+| 字段 | 类型 | 默认值与用途 |
+| --- | --- | --- |
+| `label` | 翻译键或文本组件 | 必填，来源标题 |
+| `description` | 翻译键或文本组件 | 空，来源说明 |
+| `stations` | 物品 ID 数组 | 空，最多八个工作站图标 |
+| `inputs` | 槽位数组 | 空，最多 36 槽，每槽的 `items` 为可互换的物品模板，`count` 为所需个数 |
+| `outputs` | 槽位数组 | 必填，1～16 个非空槽位。根据这里的物品注册 ID 匹配查询 |
+| `width` | 0～6 的整数 | 0，材料列表。正数按指定列数展示，可用空输入槽保留位置 |
+| `enabled`、`display_condition`、`condition`、`activity` | [条目条件](catalog-conditions.md) | 当前玩家满足条件才会收到来源内容 |

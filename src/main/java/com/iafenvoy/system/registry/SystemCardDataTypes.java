@@ -41,6 +41,7 @@ public final class SystemCardDataTypes {
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<WalletOutput>> WALLET = REGISTRY.register("wallet", () -> WalletOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<ItemInspectionOutput>> ITEM_INSPECTION = REGISTRY.register("item_inspection", () -> ItemInspectionOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<RepairQuoteOutput>> REPAIR_QUOTE = REGISTRY.register("repair_quote", () -> RepairQuoteOutput.CODEC);
+    public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<UpgradeQuoteOutput>> UPGRADE_QUOTE = REGISTRY.register("upgrade_quote", () -> UpgradeQuoteOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<SalvageQuoteOutput>> SALVAGE_QUOTE = REGISTRY.register("salvage_quote", () -> SalvageQuoteOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<SalvageReceiptOutput>> SALVAGE_RECEIPT = REGISTRY.register("salvage_receipt", () -> SalvageReceiptOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<SalvageHistoryOutput>> SALVAGE_HISTORY = REGISTRY.register("salvage_history", () -> SalvageHistoryOutput.CODEC);
@@ -68,4 +69,5 @@ public final class SystemCardDataTypes {
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<AchievementsOutput>> ACHIEVEMENTS = REGISTRY.register("achievements", () -> AchievementsOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<RecordRewardsOutput>> RECORDS = REGISTRY.register("records", () -> RecordRewardsOutput.CODEC);
     public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<CollectionOutput>> COLLECTION = REGISTRY.register("collection", () -> CollectionOutput.CODEC);
+    public static final DeferredHolder<MapCodec<? extends CardData>, MapCodec<IntelOutput>> INTEL = REGISTRY.register("intel", () -> IntelOutput.CODEC);
 }

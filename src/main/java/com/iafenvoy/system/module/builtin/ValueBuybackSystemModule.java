@@ -12,6 +12,8 @@ import com.iafenvoy.system.module.builtin.shop.ShopMergeRuntime;
 import com.iafenvoy.system.module.merge.MergeType;
 import com.mojang.serialization.MapCodec;
 
+import java.util.Optional;
+
 /**
  * Infinite buyback uses Evaluate prices without a progression ceiling.
  */
@@ -31,6 +33,6 @@ public record ValueBuybackSystemModule(
 
     @Override
     public ShopContribution contribution(ModuleContext context) {
-        return new ValueShopContribution(context.id(), this.settings, ShopTrade.BUYBACK, 1, context.get(ContextTypes.ITEM_SEARCH));
+        return new ValueShopContribution(context.id(), this.settings, ShopTrade.BUYBACK, Optional.empty(), context.get(ContextTypes.ITEM_SEARCH));
     }
 }

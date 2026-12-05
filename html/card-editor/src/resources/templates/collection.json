@@ -37,7 +37,7 @@
     {
       "type": "system:text",
       "translate": "system.collection.empty",
-      "unless": "rows",
+      "when": "empty",
       "style": "card_context"
     },
     {

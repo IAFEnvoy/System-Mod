@@ -62,7 +62,8 @@ public record RecipeNode(String recipe) implements TextProjectingNode {
         ItemSource source = view.context().get(CardRenderer.binding(this.recipe, view.indices()), ItemSource.class);
         return source == null ? "" : heading(source) + " · " + source.id()
                 + (source.inputs().isEmpty() ? "" : "\n" + AssistantView.tr("system.ui.source_inputs") + ": " + items(source.inputs()))
-                + (source.outputs().isEmpty() ? "" : "\n" + AssistantView.tr("system.ui.source_outputs") + ": " + items(source.outputs()));
+                + (source.outputs().isEmpty() ? "" : "\n" + AssistantView.tr("system.ui.source_outputs") + ": " + items(source.outputs()))
+                + (source.description().getString().isBlank() ? "" : "\n" + LegacyText.formatted(source.description()));
     }
 
     private static void renderSource(CardRenderer.Render view, Element parent, ItemSource source) {
@@ -106,6 +107,7 @@ public record RecipeNode(String recipe) implements TextProjectingNode {
             if (source.kind().equals("recipe")) hint(view, parent, AssistantView.tr("system.ui.source_unknown_inputs"));
         }
         for (String note : source.notes()) hint(view, parent, note(note));
+        if (!source.description().getString().isBlank()) hint(view, parent, LegacyText.formatted(source.description()));
     }
 
     private static Element section(CardRenderer.Render view, String label, List<ItemSourceSlot> slots, int columns) {
@@ -142,6 +144,7 @@ public record RecipeNode(String recipe) implements TextProjectingNode {
     }
 
     private static String heading(ItemSource source) {
+        if (source.label().isPresent()) return LegacyText.formatted(source.label().orElseThrow());
         if (!source.kind().equals("recipe")) return switch (source.kind()) {
             case "loot" -> AssistantView.tr("system.ui.source_loot");
             case "tag" -> AssistantView.tr("system.ui.source_tag");

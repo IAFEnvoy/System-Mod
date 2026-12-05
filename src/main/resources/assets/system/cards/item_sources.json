@@ -27,6 +27,7 @@
       "type": "system:groups",
       "source": "{{sources}}",
       "group": "{{sources.*.category}}",
+      "group_label": "{{sources.*.category_label}}",
       "orientation": "horizontal",
       "options": [
         {

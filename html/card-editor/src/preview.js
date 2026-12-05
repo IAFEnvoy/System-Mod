@@ -643,7 +643,7 @@ export function createPreview({ frame, getState, select, log }) {
     if (!source) return null;
     const root = element("div", css);
     root.append(
-      element("div", "source_heading", source.type ?? source.kind),
+      element("div", "source_heading", source.label?.text ?? (source.label?.translate ? tr(source.label.translate) : source.type || source.kind)),
       element("div", "card_context source_id", source.id),
     );
     const recipe = element("div", "source_recipe"),
@@ -679,6 +679,8 @@ export function createPreview({ frame, getState, select, log }) {
     root.append(recipe);
     if (source.notes?.length)
       root.append(element("div", "card_context", source.notes.join(" · ")));
+    if (source.description?.text || source.description?.translate)
+      root.append(element("div", "card_context", source.description.text ?? tr(source.description.translate)));
     return root;
   }
   function prepareContext() {

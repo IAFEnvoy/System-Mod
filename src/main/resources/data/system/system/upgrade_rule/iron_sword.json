@@ -1,0 +1,52 @@
+{
+  "label": "system.upgrade.iron_sword",
+  "item": {
+    "items": [
+      "minecraft:iron_sword"
+    ]
+  },
+  "levels": [
+    {
+      "costs": [
+        {
+          "type": "system:currency",
+          "currency": "system:coin",
+          "amount": 12
+        },
+        {
+          "type": "saturn:item",
+          "items": "minecraft:iron_ingot",
+          "amount": 3
+        }
+      ],
+      "bonuses": [
+        {
+          "attribute": "minecraft:attack_damage",
+          "amount": 0.5,
+          "slot": "mainhand"
+        }
+      ]
+    },
+    {
+      "costs": [
+        {
+          "type": "system:currency",
+          "currency": "system:coin",
+          "amount": 24
+        },
+        {
+          "type": "saturn:item",
+          "items": "minecraft:iron_ingot",
+          "amount": 6
+        }
+      ],
+      "bonuses": [
+        {
+          "attribute": "minecraft:attack_damage",
+          "amount": 1,
+          "slot": "mainhand"
+        }
+      ]
+    }
+  ]
+}

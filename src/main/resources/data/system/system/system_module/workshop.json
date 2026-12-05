@@ -5,14 +5,9 @@
   },
   "server": {
     "type": "system:workshop",
-    "costs": [
-      {
-        "type": "system:currency",
-        "currency": "system:coin",
-        "amount": 12
-      }
-    ],
-    "salvage": "#system:equipment"
+    "repairs": "#system:default",
+    "salvage": "#system:equipment",
+    "upgrades": "#system:equipment"
   },
   "client": "system:workshop"
 }

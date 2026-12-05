@@ -73,6 +73,14 @@ export function sampleContext(template = "quest_list") {
         outputs: [{ items: ["minecraft:iron_ingot"], count: 1 }],
         notes: ["需要燃料"],
       },
+      {
+        kind: "pack",
+        id: "example:camp_exchange",
+        label: { text: "营地兑换" },
+        description: { text: "探索者营地的商人提供兑换。" },
+        inputs: [{ items: [{ id: "minecraft:emerald" }], count: 2 }],
+        outputs: [{ items: [{ id: "minecraft:iron_ingot" }], count: 4 }],
+      },
       ...Array.from({ length: 4 }, (_, i) => ({
         kind: "loot",
         id: `minecraft:chests/sample_${i + 1}`,
@@ -174,17 +182,18 @@ export function sampleContext(template = "quest_list") {
     }),
   );
   p.sources.forEach((entry, i) => {
-    const category = ["loot", "tag"].includes(entry.kind)
+    const category = ["loot", "tag", "pack"].includes(entry.kind)
       ? entry.kind
       : "recipe";
     Object.assign(p, {
       [`sources.${i}.source`]: entry,
       [`sources.${i}.category`]: category,
+      [`sources.${i}.category_label`]: category === "pack" ? "整合包来源" : "",
       [`sources.${i}.id`]: entry.id,
       [`sources.${i}.notes`]: entry.notes?.join(" · ") ?? "",
     });
     for (const kind of ["recipe", "loot", "tag"])
-      p[`sources.${i}.${kind}`] = kind === category;
+      p[`sources.${i}.${kind}`] = kind === category || kind === "recipe" && category === "pack";
   });
   if (["shop_catalog", "lottery_catalog"].includes(template))
     p.result_actions = p.offers.map((entry, i) => ({
@@ -540,8 +549,22 @@ export function sampleContext(template = "quest_list") {
   }
   if (template === "workshop_controls") {
     p.title = "工坊";
-    p.description = "主手拿一件装备，先报价，再确认维修或分解。";
+    p.description = "主手拿一件装备，可查看维修、强化或分解的报价。";
     p.result_actions = [];
+  }
+  if (template === "upgrade_quote") {
+    p.before = preview("minecraft:iron_sword");
+    p.after = preview("minecraft:iron_sword");
+    p.item_name = "铁剑强化";
+    p.upgrade_info = "强化等级 0 → 1";
+    p.price = "12 系统币 · 铁锭 × 3";
+    p.result_actions = [{ id: "upgrade", label: "支付并强化", value: "system:upgrade_confirm?quote=example" }];
+  }
+  if (template === "intel") {
+    p.detail = true;
+    p.title = "探索线索 · 废弃营地";
+    p.body = "沿河向北找旧木桥。营地在桥东面的山坡上。";
+    p.result_actions = [{ id: "back", label: "返回", value: "system:intel" }];
   }
   if (template.startsWith("salvage_")) {
     p.item = preview("minecraft:iron_sword");
@@ -589,6 +612,6 @@ export function sampleContext(template = "quest_list") {
       show_card_title: 1,
       ...(template === "quest_pin" ? { hud: 1 } : {}),
     },
-    callbacks: template === "workshop_controls" ? ["repair", "salvage", "history"] : template === "module_controls" ? ["submit"] : ["example"],
+    callbacks: template === "workshop_controls" ? ["repair", "upgrade", "salvage", "history"] : template === "module_controls" ? ["submit"] : ["example"],
   };
 }

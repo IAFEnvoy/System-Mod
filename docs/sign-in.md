@@ -94,7 +94,23 @@ AI 请求失败不会自动转成本地随机奖励。需要本地路径时切�
 
 提交前再次读取当前条件、进度与候选，并校验目录版本和日期。当天已有记录时返回原奖励，不重新抽取。奖励入账后使用既有系统空间领取机制；后续修改目录或估值不会改写已获得的权益。
 
-## 阶段与其他信号扩展
+## 共享进度估值配置
+
+签到模块和无限商城可以用 `progression_profile` 引用同一条服务端定义。定义放在 `data/<namespace>/system/progression_profile/<path>.json`，发布包两者都引用 `system:default`。
+
+```json
+{
+  "settings": { "percentile": 0.95, "lower_factor": 0.8, "upper_factor": 1.3, "recipes": true },
+  "stages": [
+    { "condition": { "type": "saturn:advancement", "advancement": "minecraft:story/enter_the_nether" }, "minimum": 8, "maximum": 80 },
+    { "maximum": 8 }
+  ]
+}
+```
+
+`settings` 与签到旧版 `offline` 的字段相同。启用共享配置后优先读取引用条目，省略引用则继续读取旧字段。`stages` 按顺序匹配第一条成立的 Saturn 条件，缺少 `condition` 始终成立。每条可设置 `scale`（默认 1）、`minimum`（默认 0）和 `maximum`（默认不限制）。没有匹配阶段时直接使用估值结果。
+
+## Java 阶段扩展
 
 在 NeoForge 游戏事件总线上监听 `PlayerProgressionEvent`，可以根据服务端权威阶段调用：
 
@@ -104,7 +120,7 @@ event.calibrate(1.0, stageMinimum, stageMaximum);
 
 `player()` 提供当前玩家，`observed()` 是未经校准的分位数，`samples()` 是有效变体数。`calibrate(scale, minimum, maximum)` 应用轻度比例修正和阶段上下界；多个监听器的上下界取交集、修正系数相乘。无效或冲突的边界会报错，不会回退为无限制。
 
-当前只提供这一个复用入口，未绑定 GameStages / ProgressiveStages，也未收集合成或探索广度统计。整合包或兼容模组可在确认阶段 API 后接入，不需要改动签到工作流；其他本地业务也可在服务端游戏线程调用 `PlayerProgression.estimate(player, settings)`。
+数据包阶段先应用，再发布该事件。兼容模组提供的权威阶段可以与数据包阶段一起校准。其他本地业务也可在服务端游戏线程调用 `PlayerProgression.estimate(player, profile)`。
 
 ## 状态与持久化
 

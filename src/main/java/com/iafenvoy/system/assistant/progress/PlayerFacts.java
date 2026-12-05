@@ -8,6 +8,7 @@ import com.iafenvoy.system.agent.execution.ExecutionContext;
 import com.iafenvoy.system.assistant.AssistantServer;
 import com.iafenvoy.system.assistant.calendar.BusinessCalendar;
 import com.iafenvoy.system.assistant.catalog.CatalogAccess;
+import com.iafenvoy.system.data.catalog.DiscoveryLocation;
 import com.iafenvoy.system.data.input.RecordClaimInput;
 import com.iafenvoy.system.data.output.RecordRewardsOutput;
 import com.iafenvoy.system.data.progress.AchievementDefinition;
@@ -16,6 +17,7 @@ import com.iafenvoy.system.data.progress.PlayerFact;
 import com.iafenvoy.system.data.store.PlayerData;
 import com.iafenvoy.system.data.store.Reward;
 import com.iafenvoy.system.event.PlayerFactEvent;
+import com.iafenvoy.system.module.ContextTypes;
 import com.iafenvoy.system.module.ModuleContext;
 import com.iafenvoy.system.module.ModuleData;
 import com.iafenvoy.system.module.PlayerModule;
@@ -24,7 +26,10 @@ import com.iafenvoy.system.module.builtin.SpaceSystemModule;
 import com.iafenvoy.system.module.builtin.storage.FactDataStorage;
 import com.iafenvoy.system.registry.SystemResourceKeys;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -38,6 +43,9 @@ public final class PlayerFacts implements PlayerModule {
     public static final Identifier QUEST_COMPLETED = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "quest_completed");
     public static final Identifier SIGNED_IN = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "signed_in");
     public static final Identifier COLLECTED = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "collected");
+    public static final Identifier JOB_COMPLETED = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "job_completed");
+    public static final Identifier COMMISSION_COMPLETED = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "commission_completed");
+    public static final Identifier LOCATION_DISCOVERED = Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "location_discovered");
 
     public record Award(String id, String category, PersistHolder<Reward> reward, String counter, long target) {
         public Award(String id, String category, PersistHolder<Reward> reward) {
@@ -46,6 +54,11 @@ public final class PlayerFacts implements PlayerModule {
     }
 
     private final AgentEngine engine;
+    private final MinecraftServer server;
+    private final Map<ResourceKey<Level>, List<Discovery>> discoveries = new HashMap<>();
+
+    private record Discovery(DiscoveryLocation location, PlayerFact identity, String key) {
+    }
 
     private record Pending(long incarnation, Identifier system, PlayerFact fact, List<Award> awards) {
     }
@@ -55,13 +68,21 @@ public final class PlayerFacts implements PlayerModule {
     private final Map<UUID, Long> retryAt = new ConcurrentHashMap<>();
     private volatile boolean closed;
 
-    private PlayerFacts(AgentEngine engine) {
+    private PlayerFacts(AgentEngine engine, MinecraftServer server) {
         this.engine = engine;
+        this.server = server;
+        server.registryAccess().lookupOrThrow(SystemResourceKeys.DISCOVERY_LOCATION).listElements()
+                .filter(holder -> holder.value().enabled()).forEach(holder -> {
+                    Identifier id = holder.key().identifier();
+                    PlayerFact identity = new PlayerFact(LOCATION_DISCOVERED, id, id.toString(), "first", 0);
+                    this.discoveries.computeIfAbsent(holder.value().dimension(), _ -> new ArrayList<>())
+                            .add(new Discovery(holder.value(), identity, identity.key()));
+                });
         NeoForge.EVENT_BUS.register(this);
     }
 
     public static PlayerFacts service(ModuleContext context) {
-        return context.sharedRuntime(PlayerFacts.class, () -> new PlayerFacts(context.engine()));
+        return context.sharedRuntime(PlayerFacts.class, () -> new PlayerFacts(context.engine(), context.get(ContextTypes.GAME).server()));
     }
 
     public static List<Award> prepare(ServerPlayer player, PlayerFact fact) {
@@ -138,6 +159,8 @@ public final class PlayerFacts implements PlayerModule {
 
     @Override
     public void tick() {
+        if (!this.discoveries.isEmpty() && this.server.overworld().getGameTime() % 20 == 0)
+            this.discoverLocations();
         int submitted = 0;
         for (Map.Entry<UUID, Map<String, Pending>> entry : this.pending.entrySet()) {
             UUID uuid = entry.getKey();
@@ -170,6 +193,29 @@ public final class PlayerFacts implements PlayerModule {
                 }
                 this.running.remove(uuid);
             });
+        }
+    }
+
+    private void discoverLocations() {
+        AssistantServer runtime = AssistantServer.get(this.server);
+        if (runtime == null) return;
+        for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+            UUID uuid = player.getUUID();
+            List<Discovery> locations = this.discoveries.get(player.level().dimension());
+            if (locations == null || player.isSpectator() || !runtime.moduleManager().hasType(uuid, CoreSystemModule.CODEC)) continue;
+            Map<String, Pending> queued = this.pending.getOrDefault(uuid, Map.of());
+            List<Discovery> nearby = locations.stream().filter(location -> !queued.containsKey(location.key())
+                    && location.location().contains(player)).toList();
+            if (nearby.isEmpty()) continue;
+            List<Discovery> newLocations = this.engine.playerStore(uuid).readLoaded(uuid, data -> {
+                FactDataStorage facts = ModuleData.get(data, CoreSystemModule.FACTS);
+                return nearby.stream().filter(location -> !facts.hasSeen(location.key())).toList();
+            }).orElse(List.of());
+            for (Discovery discovery : newLocations)
+                if (CatalogAccess.visible(player, discovery.location()) && CatalogAccess.usable(player, discovery.location())) {
+                    PlayerFact identity = discovery.identity();
+                    emit(player, new PlayerFact(identity.event(), identity.source(), identity.subject(), identity.occurrence(), System.currentTimeMillis()));
+                }
         }
     }
 

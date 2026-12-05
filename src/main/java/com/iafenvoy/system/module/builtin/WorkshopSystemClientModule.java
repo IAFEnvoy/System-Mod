@@ -6,6 +6,7 @@ import com.iafenvoy.system.data.card.CardBuilder;
 import com.iafenvoy.system.data.input.RepairQuoteInput;
 import com.iafenvoy.system.data.input.SalvageHistoryInput;
 import com.iafenvoy.system.data.input.SalvageQuoteInput;
+import com.iafenvoy.system.data.input.UpgradeQuoteInput;
 import com.iafenvoy.system.module.client.ClientModule;
 import com.iafenvoy.system.module.client.ClientModuleContext;
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,7 @@ public final class WorkshopSystemClientModule implements ClientModule {
                     .put("title", Component.translatable("system.ui.nav_workshop"))
                     .put("description", Component.translatable("system.workshop.note"))
                     .callback("repair", () -> AssistantClient.send(RepairQuoteInput.INSTANCE, ""))
+                    .callback("upgrade", () -> AssistantClient.send(UpgradeQuoteInput.INSTANCE, ""))
                     .callback("salvage", () -> AssistantClient.send(SalvageQuoteInput.INSTANCE, ""))
                     .callback("history", () -> AssistantClient.send(new SalvageHistoryInput(0), "")));
             workspace.click("nav_workshop", () -> workspace.show("workshop"));

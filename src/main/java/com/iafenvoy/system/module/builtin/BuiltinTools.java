@@ -25,6 +25,8 @@ public final class BuiltinTools {
     public static final ToolRegistry.Type<ItemInspectInput, ItemInspectionOutput> ITEM_INSPECT = new ToolRegistry.Type<>("game.item_inspect", ItemInspectInput.CODEC, ItemInspectionOutput.CODEC.codec());
     public static final ToolRegistry.Type<RepairQuoteInput, RepairQuoteOutput> REPAIR_QUOTE = new ToolRegistry.Type<>("game.repair.quote", RepairQuoteInput.CODEC, RepairQuoteOutput.CODEC.codec());
     public static final ToolRegistry.Type<RepairConfirmInput, ItemInspectionOutput> REPAIR_CONFIRM = new ToolRegistry.Type<>("game.repair.confirm", RepairConfirmInput.CODEC, ItemInspectionOutput.CODEC.codec());
+    public static final ToolRegistry.Type<UpgradeQuoteInput, UpgradeQuoteOutput> UPGRADE_QUOTE = new ToolRegistry.Type<>("game.upgrade.quote", UpgradeQuoteInput.CODEC, UpgradeQuoteOutput.CODEC.codec());
+    public static final ToolRegistry.Type<UpgradeConfirmInput, ItemInspectionOutput> UPGRADE_CONFIRM = new ToolRegistry.Type<>("game.upgrade.confirm", UpgradeConfirmInput.CODEC, ItemInspectionOutput.CODEC.codec());
     public static final ToolRegistry.Type<SalvageQuoteInput, SalvageQuoteOutput> SALVAGE_QUOTE = new ToolRegistry.Type<>("game.salvage.quote", SalvageQuoteInput.CODEC, SalvageQuoteOutput.CODEC.codec());
     public static final ToolRegistry.Type<SalvageConfirmInput, SalvageReceiptOutput> SALVAGE_CONFIRM = new ToolRegistry.Type<>("game.salvage.confirm", SalvageConfirmInput.CODEC, SalvageReceiptOutput.CODEC.codec());
     public static final ToolRegistry.Type<OnlineJobsInput, OnlineJobsOutput> ONLINE_JOBS = new ToolRegistry.Type<>("jobs.query", OnlineJobsInput.CODEC, OnlineJobsOutput.CODEC.codec());

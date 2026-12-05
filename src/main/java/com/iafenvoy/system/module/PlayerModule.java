@@ -56,5 +56,9 @@ public interface PlayerModule extends AutoCloseable {
 
         default void close() {
         }
+
+        default void logout() {
+            this.close();
+        }
     }
 }

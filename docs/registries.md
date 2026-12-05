@@ -161,6 +161,14 @@ JSON 示例：`{"type":"system:item","item":"{{result_items.0}}"}`。完整字�
 | 收藏系列注册表 `system:collection` | `SystemDataPackRegistries`、`SystemResourceKeys.COLLECTION` | 仅服务端 CollectionDefinition；条目物品谓词、系列里程碑，模块 collections 筛选 |
 | 事实奖励注册表 `system:fact_reward` | `SystemDataPackRegistries`、`SystemResourceKeys.FACT_REWARD` | 仅服务端 FactRewardRule；按可信事件／来源／对象及频率生成奖励快照 |
 | 分解规则注册表 `system:salvage_rule` | `SystemDataPackRegistries`、`SystemResourceKeys.SALVAGE_RULE` | 仅服务端 SalvageRule；工坊 salvage 筛选、物品谓词与确定性数量公式 |
+| 强化规则注册表 `system:upgrade_rule` | `SystemResourceKeys.UPGRADE_RULE` | 服务端物品谓词、逐级费用与属性，工坊通过 upgrades 筛选 |
+| 情报注册表 `system:intel_entry` | `SystemResourceKeys.INTEL_ENTRY` | 服务端多语言文本与解锁条件，情报模块通过 entries 筛选 |
+| 探索地点注册表 `system:discovery_location` | `SystemResourceKeys.DISCOVERY_LOCATION` | 服务端维度、坐标和半径，首次发现提供成就事件 |
+| 成就触发注册表 `system:advancement_rule` | `SystemResourceKeys.ADVANCEMENT_RULE` | 使用 Saturn 成就触发器绑定服务端事件工作流 |
+| 进度估值注册表 `system:progression_profile` | `SystemResourceKeys.PROGRESSION_PROFILE` | 共享签到和无限商城的分位数、阶段条件及奖励区间 |
+| 维修规则注册表 `system:repair_rule` | `SystemResourceKeys.REPAIR_RULE` | 工坊物品谓词、费用和修复量公式 |
+| FTB 分类注册表 `system:ftb_quest_role` | `SystemResourceKeys.FTB_QUEST_ROLE` | 可选 FTB 任务、章节的说明书／礼包／普通分类 |
+| 物品来源注册表 `system:item_source` | `SystemResourceKeys.ITEM_SOURCE` | 整合包自定义输入、输出和机器来源 |
 | 累计成就注册表 `system:achievement` | `SystemDataPackRegistries`、`SystemResourceKeys.ACHIEVEMENT` | 仅服务端 AchievementDefinition；可信事实阈值、系列与奖励，见[成就](achievements.md) |
 | 公共目的地注册表 `system:teleport_destination` | `SystemDataPackRegistries`、`SystemResourceKeys.TELEPORT_DESTINATION` | 仅服务端 TeleportDestination；坐标、条件和费用，模块 destinations 筛选 ID/tag |
 | 在线作业注册表 `system:online_job` | `SystemDataPackRegistries`、`SystemResourceKeys.ONLINE_JOB` | 服务端 OnlineJobEntry；模块 jobs 允许 ID/tag/混合数组，tag 路径 tags/system/online_job |

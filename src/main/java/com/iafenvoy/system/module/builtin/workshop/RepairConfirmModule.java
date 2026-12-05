@@ -26,6 +26,7 @@ public final class RepairConfirmModule extends AbstractAgentModule<RepairConfirm
 
     @Override
     public AgentResult<CardUpdate> execute(ExecutionContext context, RepairConfirmInput input) throws Exception {
+        context.requirePlayerAction(input);
         return SystemResults.data("system.result.repaired", context.tool(BuiltinTools.REPAIR_CONFIRM, "repair", input));
     }
 }

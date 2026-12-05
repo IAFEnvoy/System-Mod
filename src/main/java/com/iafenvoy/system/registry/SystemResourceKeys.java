@@ -11,7 +11,9 @@ import com.iafenvoy.system.data.catalog.*;
 import com.iafenvoy.system.data.emotion.EmotionDefinition;
 import com.iafenvoy.system.data.module.SystemModule;
 import com.iafenvoy.system.data.progress.AchievementDefinition;
+import com.iafenvoy.system.data.progress.AdvancementDataRule;
 import com.iafenvoy.system.data.progress.FactRewardRule;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
 import com.iafenvoy.system.data.space.SpaceContentType;
 import com.iafenvoy.system.module.ServerModule;
 import com.iafenvoy.system.screen.card.CardNode;
@@ -31,6 +33,7 @@ public final class SystemResourceKeys {
     public static final ResourceKey<Registry<MapCodec<? extends Credential>>> CREDENTIAL_TYPE = AssistantResourceKeys.CREDENTIAL_TYPE;
     // Datapack
     public static final ResourceKey<Registry<AchievementDefinition>> ACHIEVEMENT = create("achievement");
+    public static final ResourceKey<Registry<AdvancementDataRule>> ADVANCEMENT_RULE = create("advancement_rule");
     public static final ResourceKey<Registry<TeleportDestination>> TELEPORT_DESTINATION = create("teleport_destination");
     public static final ResourceKey<Registry<EmotionDefinition>> EMOTION = create("emotion");
     public static final ResourceKey<Registry<CurrencyDefinition>> CURRENCY = create("currency");
@@ -44,6 +47,13 @@ public final class SystemResourceKeys {
     public static final ResourceKey<Registry<FactRewardRule>> FACT_REWARD = create("fact_reward");
     public static final ResourceKey<Registry<CollectionDefinition>> COLLECTION = create("collection");
     public static final ResourceKey<Registry<SalvageRule>> SALVAGE_RULE = create("salvage_rule");
+    public static final ResourceKey<Registry<DiscoveryLocation>> DISCOVERY_LOCATION = create("discovery_location");
+    public static final ResourceKey<Registry<ProgressionProfile>> PROGRESSION_PROFILE = create("progression_profile");
+    public static final ResourceKey<Registry<UpgradeRule>> UPGRADE_RULE = create("upgrade_rule");
+    public static final ResourceKey<Registry<RepairRule>> REPAIR_RULE = create("repair_rule");
+    public static final ResourceKey<Registry<FtbQuestRoleRule>> FTB_QUEST_ROLE = create("ftb_quest_role");
+    public static final ResourceKey<Registry<ItemSourceDefinition>> ITEM_SOURCE = create("item_source");
+    public static final ResourceKey<Registry<IntelEntry>> INTEL_ENTRY = create("intel_entry");
 
     private static <T> ResourceKey<Registry<T>> create(String id) {
         return ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, id));

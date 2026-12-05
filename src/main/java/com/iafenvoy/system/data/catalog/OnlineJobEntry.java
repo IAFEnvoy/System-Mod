@@ -18,7 +18,7 @@ import java.util.List;
  */
 public record OnlineJobEntry(Component label, Component description, long duration, List<ItemStackTemplate> items,
                              List<SpaceStack> contents, List<Cost> costs,
-                             boolean enabled, int order, EntryConditions conditions) implements ConditionalEntry {
+                             boolean enabled, int order, EntryConditions conditions, int offlineSeconds) implements ConditionalEntry {
     public static final MapCodec<OnlineJobEntry> CODEC = codec(EntryConditions.CODEC, false);
     public static final MapCodec<OnlineJobEntry> DISPLAY_CODEC = codec(MapCodec.unit(EntryConditions.DEFAULT), true);
 
@@ -34,7 +34,8 @@ public record OnlineJobEntry(Component label, Component description, long durati
                 (display ? MapCodec.unit(List.<Cost>of()) : Cost.LIST_CODEC.optionalFieldOf("costs", List.of())).forGetter(OnlineJobEntry::costs),
                 Codec.BOOL.lenientOptionalFieldOf("enabled", true).forGetter(OnlineJobEntry::enabled),
                 Codec.INT.lenientOptionalFieldOf("order", 0).forGetter(OnlineJobEntry::order),
-                conditions.forGetter(OnlineJobEntry::conditions)
+                conditions.forGetter(OnlineJobEntry::conditions),
+                Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("offline_seconds", 0).forGetter(OnlineJobEntry::offlineSeconds)
         ).apply(i, OnlineJobEntry::new));
     }
 

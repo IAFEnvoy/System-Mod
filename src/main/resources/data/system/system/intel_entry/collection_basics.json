@@ -1,0 +1,15 @@
+{
+  "order": 10,
+  "texts": {
+    "en_us": {
+      "title": "Using the collection compendium",
+      "category": "System guide",
+      "body": "Open Collection Compendium to see the item sets in this world. Open a set and choose Show missing to see the entries you have not registered. Register inventory items checks your inventory and equipment without consuming the matching items. Claim any completed collection milestone through Progress rewards."
+    },
+    "zh_cn": {
+      "title": "如何使用收藏图鉴",
+      "category": "系统指南",
+      "body": "打开收藏图鉴可以查看当前存档的收藏系列。进入系列后点击只看未收集，查看还缺哪些物品。点击登记背包物品会核对背包和装备，不消耗物品。达成收藏里程碑后可到进度奖励领取。"
+    }
+  }
+}

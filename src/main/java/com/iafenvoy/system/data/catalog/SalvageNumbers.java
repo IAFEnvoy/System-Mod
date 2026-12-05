@@ -41,24 +41,28 @@ public final class SalvageNumbers {
     }
 
     public static void validate(NumberProvider value) {
-        validate(value, 0);
+        validate(value, VARIABLES);
     }
 
-    private static void validate(NumberProvider value, int depth) {
-        if (depth > 32) throw new IllegalArgumentException("Salvage number nesting exceeds 32");
+    public static void validate(NumberProvider value, Set<String> variables) {
+        validate(value, variables, 0);
+    }
+
+    private static void validate(NumberProvider value, Set<String> variables, int depth) {
+        if (depth > 32) throw new IllegalArgumentException("Quote number nesting exceeds 32");
         switch (value) {
             case Constant constant -> finite(constant.value());
-            case ContextVariable variable -> requireVariable(variable.variable());
-            case Sum sum -> sum.summands().forEach(child -> validate(child, depth + 1));
+            case ContextVariable variable -> requireVariable(variable.variable(), variables);
+            case Sum sum -> sum.summands().forEach(child -> validate(child, variables, depth + 1));
             case Expression expression -> {
                 if (expression.source().length() > 2048 || !expression.problems().isEmpty())
-                    throw new IllegalArgumentException("Invalid salvage expression");
+                    throw new IllegalArgumentException("Invalid quote expression");
                 Matcher calls = CALL.matcher(expression.source());
                 while (calls.find()) if (!FUNCTIONS.contains(calls.group(1)))
-                    throw new IllegalArgumentException("Non-deterministic or unsupported salvage function: " + calls.group(1));
+                    throw new IllegalArgumentException("Non-deterministic or unsupported quote function: " + calls.group(1));
                 for (String name : FormulaVariables.find(expression.source()))
-                    if (!expression.params().containsKey(name)) requireVariable(name);
-                expression.params().values().forEach(child -> validate(child, depth + 1));
+                    if (!expression.params().containsKey(name)) requireVariable(name, variables);
+                expression.params().values().forEach(child -> validate(child, variables, depth + 1));
             }
             default -> {
                 if (!EXTENSIONS.containsKey(value.codec()))
@@ -67,8 +71,8 @@ public final class SalvageNumbers {
         }
     }
 
-    private static void requireVariable(String name) {
-        if (!VARIABLES.contains(name)) throw new IllegalArgumentException("Unavailable salvage variable: " + name);
+    private static void requireVariable(String name, Set<String> variables) {
+        if (!variables.contains(name)) throw new IllegalArgumentException("Unavailable quote variable: " + name);
     }
 
     public static double evaluate(NumberProvider value, FormulaContext context) {

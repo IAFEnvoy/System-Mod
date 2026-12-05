@@ -19,6 +19,7 @@
     },
     "system:collection",
     "system:achievement",
-    "system:commission"
+    "system:commission",
+    "system:intel"
   ]
 }

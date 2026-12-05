@@ -22,9 +22,11 @@ import java.util.UUID;
 final class FtbQuestRuntime implements PlayerModule {
     final FtbQuestAccess access;
     final QuestProvider provider;
+    final FtbQuestRoles roles;
     private final Map<UUID, Integer> sessions = new HashMap<>();
 
     FtbQuestRuntime(ModuleContext context) {
+        this.roles = new FtbQuestRoles(context.get(ContextTypes.GAME).server().registryAccess());
         this.access = new FtbQuestAccess(context.engine(), context.get(ContextTypes.GAME), context.get(ContextTypes.DATABASES).shared(), QuestWorkflows.service(context));
         this.provider = new FtbQuestProvider(this.access);
     }

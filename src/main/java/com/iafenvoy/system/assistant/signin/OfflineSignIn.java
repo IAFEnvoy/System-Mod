@@ -8,7 +8,7 @@ import com.iafenvoy.system.assistant.commerce.CommerceCatalogs;
 import com.iafenvoy.system.assistant.progression.PlayerProgression;
 import com.iafenvoy.system.data.catalog.SignInRewardEntry;
 import com.iafenvoy.system.data.progression.ProgressionEstimate;
-import com.iafenvoy.system.data.progression.ProgressionSettings;
+import com.iafenvoy.system.data.progression.ProgressionProfile;
 import com.iafenvoy.system.data.space.ItemSpaceContent;
 import com.iafenvoy.system.data.space.SpaceStack;
 import com.iafenvoy.system.data.store.Reward;
@@ -26,11 +26,11 @@ import java.util.OptionalDouble;
  */
 public final class OfflineSignIn {
     private final CommerceCatalogs catalogs;
-    private final ProgressionSettings settings;
+    private final ProgressionProfile profile;
 
-    public OfflineSignIn(CommerceCatalogs catalogs, ProgressionSettings settings) {
+    public OfflineSignIn(CommerceCatalogs catalogs, ProgressionProfile profile) {
         this.catalogs = catalogs;
-        this.settings = settings;
+        this.profile = profile;
     }
 
     public Selection candidates(ExecutionContext context) {
@@ -39,7 +39,7 @@ public final class OfflineSignIn {
 
     private Selection candidates(ServerPlayer player) {
         CommerceCatalogs.View view = this.catalogs.view(player);
-        ProgressionEstimate progression = PlayerProgression.estimate(player, this.settings);
+        ProgressionEstimate progression = PlayerProgression.estimate(player, this.profile);
         List<Priced> priced = new ArrayList<>();
         for (Holder<SignInRewardEntry> holder : view.catalog().rewards()) {
             if (view.lockedRewards().contains(HolderHelper.id(holder))) continue;

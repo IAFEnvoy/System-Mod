@@ -18,7 +18,7 @@ import java.util.List;
 
 public final class RepairQuoteModule extends AbstractAgentModule<RepairQuoteInput> {
     public RepairQuoteModule(ToolRegistry.Tool<RepairQuoteInput, RepairQuoteOutput, ExecutionContext> quote) {
-        super(RepairQuoteInput.CODEC, "Quote a full main-hand item repair. Payment requires the returned confirmation button.", List.of(quote), true, false, ExecutionPolicy.quick(1, 0));
+        super(RepairQuoteInput.CODEC, "Quote the configured repair of the main-hand item. Payment requires the returned confirmation button.", List.of(quote), true, false, ExecutionPolicy.quick(1, 0));
     }
 
     @Override

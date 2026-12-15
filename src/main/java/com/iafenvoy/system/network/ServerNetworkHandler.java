@@ -14,12 +14,23 @@ import com.iafenvoy.system.assistant.ServerCards;
 import com.iafenvoy.system.data.card.CardUpdate;
 import com.iafenvoy.system.data.item.ItemSearchBatch;
 import com.iafenvoy.system.data.usage.TokenUsageSnapshot;
+import com.iafenvoy.system.network.payload.CloseAssistantC2SPayload;
 import com.iafenvoy.system.network.payload.DisplayCardC2SPayload;
+import com.iafenvoy.system.network.payload.OpenAssistantC2SPayload;
+import com.iafenvoy.system.network.payload.SelectAssistantCardC2SPayload;
 import com.iafenvoy.system.network.payload.TokenUsageRequestC2SPayload;
 import com.iafenvoy.system.network.payload.TokenUsageResponseS2CPayload;
 import com.iafenvoy.system.registry.SystemResponseTypes;
+import com.iafenvoy.system.screen.menu.AssistantMenu;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +43,37 @@ public final class ServerNetworkHandler {
     public static final ConnectionSessions CONNECTIONS = new ConnectionSessions();
 
     private ServerNetworkHandler() {
+    }
+
+    public static void handleOpenAssistant(OpenAssistantC2SPayload payload, IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()
+                || player.containerMenu != player.inventoryMenu) return;
+        player.openMenu(new MenuProvider() {
+            @Override
+            public AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory, @NonNull Player owner) {
+                return new AssistantMenu(id, player, payload.simple(), payload.draft(), payload.page());
+            }
+
+            @Override
+            public @NonNull Component getDisplayName() {
+                return Component.translatable("system.ui.assistant");
+            }
+
+            @Override
+            public void writeClientSideData(@NonNull AbstractContainerMenu menu, @NonNull RegistryFriendlyByteBuf buffer) {
+                ((AssistantMenu) menu).write(buffer);
+            }
+        });
+    }
+
+    public static void handleCloseAssistant(CloseAssistantC2SPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof AssistantMenu menu
+                && menu.containerId == payload.menuId()) player.doCloseContainer();
+    }
+
+    public static void handleSelectAssistantCard(SelectAssistantCardC2SPayload payload, IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof AssistantMenu menu
+                && menu.containerId == payload.menuId()) menu.select(payload.card().orElse(null));
     }
 
     public static void handleDisplayCard(DisplayCardC2SPayload payload, IPayloadContext context) {

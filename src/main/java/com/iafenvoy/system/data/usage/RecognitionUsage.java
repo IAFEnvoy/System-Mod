@@ -1,7 +1,7 @@
 package com.iafenvoy.system.data.usage;
 
+import com.iafenvoy.assistant.speech.asr.AsrProvider;
 import com.iafenvoy.system.config.file.SpeechPricingConfig;
-import com.iafenvoy.system.speech.asr.AsrProvider;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

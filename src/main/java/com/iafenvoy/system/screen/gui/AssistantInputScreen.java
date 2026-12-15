@@ -2,39 +2,61 @@ package com.iafenvoy.system.screen.gui;
 
 import com.iafenvoy.assistant.chat.ConversationMode;
 import com.iafenvoy.assistant.speech.SpeechException;
+import com.iafenvoy.system.api.CardSlots;
 import com.iafenvoy.system.assistant.AssistantClient;
 import com.iafenvoy.system.command.client.AssistantCommandSuggestions;
 import com.iafenvoy.system.config.file.RecognitionConfig;
+import com.iafenvoy.system.data.card.CardReference;
+import com.iafenvoy.system.data.card.CardUpdate;
+import com.iafenvoy.system.data.card.client.ClientCards;
 import com.iafenvoy.system.module.client.ClientModuleCaches;
+import com.iafenvoy.system.network.payload.CloseAssistantC2SPayload;
+import com.iafenvoy.system.network.payload.SelectAssistantCardC2SPayload;
 import com.iafenvoy.system.screen.AssistantCardDisplay;
 import com.iafenvoy.system.screen.AssistantGeometry;
+import com.iafenvoy.system.screen.AssistantPages;
+import com.iafenvoy.system.screen.AssistantThemes;
+import com.iafenvoy.system.screen.menu.AssistantMenu;
 import com.iafenvoy.system.speech.asr.AssistantRecognition;
-import com.iafenvoy.system.speech.tts.AssistantSpeech;
 import com.iafenvoy.system.speech.tts.AssistantSpeech.Session;
+import com.iafenvoy.system.speech.tts.AssistantSpeech;
 import com.mojang.brigadier.CommandDispatcher;
+import com.sighs.apricityui.container.SlotLayout;
 import com.sighs.apricityui.element.AbstractText;
+import com.sighs.apricityui.element.Container;
 import com.sighs.apricityui.event.KeyEvent;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.layout.Position;
 import com.sighs.apricityui.render.GeometryQueryScope;
+import com.sighs.apricityui.screen.ApricityContainerScreen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Shared single-line composer, local completions and native input-method lifecycle.
  */
-public abstract class AssistantInputScreen extends AssistantPageScreen {
+public abstract class AssistantInputScreen extends ApricityContainerScreen<AssistantMenu> {
     protected String draft;
     private long chatModeRevision = -1;
     private ConversationModeSelector modeSelector;
+    private @Nullable BackpackPanel backpack;
     private @Nullable AbstractText textInput;
     private @Nullable IMEPreeditOverlay preeditOverlay;
     private @Nullable InputArea inputArea;
@@ -63,9 +85,26 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
     private record SuggestionArea(int left, int bottom, int width, int maxHeight) {
     }
 
+    private CardReference shiftTarget;
+    private final Map<String, Element> cardSlotGrids = new LinkedHashMap<>();
+    private Element hiddenCardSlots;
+
+    public static void returnTo(@Nullable Screen parent) {
+        if (parent instanceof AssistantInputScreen input && input.menu.containerId >= 0) {
+            String page = parent instanceof AssistantScreen full ? full.page() : "chat";
+            AssistantClient.open(AssistantClient.simpleMode(), input.draft, page);
+        } else Minecraft.getInstance().setScreen(parent);
+    }
+
+    protected AssistantInputScreen(AssistantMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        this.draft = menu.draft().replace('\r', ' ').replace('\n', ' ');
+    }
+
     protected AssistantInputScreen(String templatePath, String draft) {
-        super(templatePath);
-        this.draft = draft == null ? "" : draft.replace('\r', ' ').replace('\n', ' ');
+        this(new AssistantMenu(Minecraft.getInstance().player.getInventory(), templatePath),
+                Minecraft.getInstance().player.getInventory(), Component.empty());
+        this.draft = draft;
     }
 
     public final Session speech() {
@@ -79,6 +118,90 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
     }
 
     @Override
+    protected final void init() {
+        AssistantPages.prepare(this.menu.getTemplatePath());
+        super.init();
+        Document document = this.getLinkedDocument();
+        if (document == null) return;
+        try (Document.ContextScope ignored = Document.withContext(document)) {
+            AssistantThemes.apply(document);
+            this.initPage(document);
+        } catch (RuntimeException | Error error) {
+            document.remove();
+            throw error;
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+        return false;
+    }
+
+    @Override
+    public boolean isSlotPointerInteractable(Slot slot) {
+        return this.isSlotBound(slot) && super.isSlotPointerInteractable(slot);
+    }
+
+    protected final void updateShiftTarget(List<CardUpdate> cards, boolean visible) {
+        CardReference target = visible && !cards.isEmpty() ? cards.getLast().ref() : null;
+        if (target != null && !ClientCards.active(target)) target = null;
+        if (Objects.equals(this.shiftTarget, target)) return;
+        this.shiftTarget = target;
+        if (this.minecraft.getConnection() != null)
+            this.minecraft.getConnection().send(new SelectAssistantCardC2SPayload(this.menu.containerId, Optional.ofNullable(target)));
+    }
+
+    protected final Element markCardSlots(Element element, CardUpdate card) {
+        if (ClientCards.active(card.ref()) && card.data().isPresent())
+            element.setAttribute("data-assistant-card-slots", card.ref().id().toString());
+        return element;
+    }
+
+    protected final void mountCardSlots(Document document, Element list, List<CardUpdate> cards) {
+        if (this.hiddenCardSlots == null || this.hiddenCardSlots.document != document || !this.hiddenCardSlots.isConnected()) {
+            this.cardSlotGrids.clear();
+            Element hidden = AssistantView.element(document, "div", "", "");
+            hidden.setInlineStyleProperty("display", "none");
+            this.hiddenCardSlots = document.body.appendChild(hidden);
+            for (CardSlots.Provider provider : CardSlots.providers()) {
+                SlotLayout.ContainerEntry layout = this.menu.getLayout().findContainer(provider.group());
+                if (layout == null) continue;
+                Container grid = BackpackPanel.container(document, provider.group(), "backpack_grid assistant_card_slots");
+                this.hiddenCardSlots.appendChild(grid);
+                BackpackPanel.addRows(document, grid, 0, layout.capacity(), List.of());
+                this.cardSlotGrids.put(provider.group(), grid);
+            }
+        }
+        LinkedHashMap<String, Element> targets = new LinkedHashMap<>();
+        LinkedHashMap<String, Element> elements = new LinkedHashMap<>();
+        List<CardSlots.Provider> providers = CardSlots.providers();
+        for (Element node : list.querySelectorAll("[data-assistant-card-slots]"))
+            elements.put(node.getAttribute("data-assistant-card-slots"), node);
+        for (CardUpdate card : cards) {
+            Element target = elements.get(card.ref().id().toString());
+            if (target == null || !ClientCards.active(card.ref())) continue;
+            for (CardSlots.Provider provider : providers) {
+                if (card.data().filter(data -> data.getClass() == provider.type()).isPresent()
+                        && this.menu.getLayout().findContainer(provider.group()) != null)
+                    targets.put(provider.group(), target);
+            }
+        }
+        // AUI 1.3.2 keeps its previous bindings when the total slot count is unchanged.
+        this.cardSlotGrids.forEach((group, grid) -> {
+            Element target = targets.getOrDefault(group, this.hiddenCardSlots);
+            if (grid.parentElement != target) target.appendChild(grid);
+        });
+    }
+
     protected void initPage(Document document) {
         this.closePopups();
         this.stopRecognition();
@@ -93,6 +216,11 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
         this.chatModeRevision = -1;
         this.modeSelector = document.getElementById("chat_mode_selector") == null ? null : new ConversationModeSelector(document);
         this.renderChatMode();
+        Element backpackTrigger = document.getElementById("backpack_toggle");
+        Element backpackPanel = document.getElementById("backpack_panel");
+        if (backpackTrigger == null || backpackPanel == null) this.backpack = null;
+        else if (this.backpack == null || !this.backpack.matches(backpackTrigger, backpackPanel))
+            this.backpack = new BackpackPanel(document, backpackTrigger, backpackPanel, this.menu);
         for (Element input : document.querySelectorAll("input, textarea")) {
             input.addEventListener("focus", _ -> this.syncTextInputFocus());
             input.addEventListener("keydown", event -> {
@@ -116,8 +244,8 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
         this.syncTextInputFocus();
     }
 
-    @Override
     protected void layoutReady(Document document) {
+        if (this.backpack != null) this.backpack.position();
         if (!this.pendingCaret) return;
         if (!(document.getElementById("message") instanceof AbstractText message)
                 || message.getLayout().getCommittedRectIfValid() == null) return;
@@ -130,8 +258,8 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         if (this.recognition != null && !this.recognition.finished() && !this.minecraft.isWindowActive())
             this.stopRecognition();
         this.syncTextInputFocus();
@@ -251,17 +379,25 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
 
     private void renderRecognition() {
         Document document = this.getLinkedDocument();
-        if (document == null || document.getElementById("asr_toggle") == null) return;
+        if (document == null) return;
+        Element toggle = document.getElementById("asr_toggle");
+        if (toggle == null) return;
         boolean active = this.recognition != null && !this.recognition.finished();
         String status = this.recognitionStatus.equals("draft_changed") || this.recognitionStatus.equals("length")
                 ? this.recognitionStatus : this.recognition == null ? this.recognitionStatus : this.recognition.status();
+        boolean recognizing = active && status.equals("recognizing");
+        boolean busy = AssistantClient.state().busy();
         String partial = this.recognition == null ? "" : this.recognition.intermediate();
-        String rendered = status + ":" + active + ":" + AssistantClient.state().busy() + ":" + partial;
+        String rendered = status + ":" + active + ":" + busy + ":" + partial;
         if (rendered.equals(this.renderedRecognition)) return;
         this.renderedRecognition = rendered;
-        AssistantView.text(document.getElementById("asr_toggle"), AssistantView.tr(active && !status.equals("recognizing")
-                ? "system.asr.ui.finish" : "system.asr.ui.record"));
-        document.getElementById("asr_toggle").setDisabled(AssistantClient.state().busy() || active && status.equals("recognizing"));
+        boolean canFinish = active && !recognizing;
+        String label = AssistantView.tr(recognizing ? "system.asr.status.recognizing"
+                : canFinish ? "system.asr.ui.finish" : "system.asr.ui.record");
+        toggle.setAttribute("title", label);
+        toggle.setAttribute("aria-label", label);
+        toggle.setAttribute("data-recording", Boolean.toString(canFinish && !busy));
+        toggle.setDisabled(busy || recognizing);
         Element cancel = document.getElementById("asr_cancel");
         if (cancel != null) cancel.setInlineStyleProperty("display", active ? "block" : "none");
         Element hint = document.getElementById("asr_status");
@@ -424,6 +560,7 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
     }
 
     private void closePopups() {
+        if (this.backpack != null) this.backpack.close();
         if (this.modeSelector != null) {
             this.modeSelector.close();
             this.modeSelector = null;
@@ -482,9 +619,16 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        Document document = this.getLinkedDocument();
+        if (document != null && !document.isDisposed()) {
+            AssistantThemes.apply(document);
+            if (!document.getLayout().needsInitialFullCommit() && !document.hasPendingRenderState())
+                try (Document.ContextScope ignored = Document.withContext(document)) {
+                    this.layoutReady(document);
+                }
+        }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         this.syncTextInputFocus();
-        Document document = this.getLinkedDocument();
         if (document == null) return;
         // Geometry queries can populate layout caches; always resolve them in this document's viewport.
         try (Document.ContextScope ignored = Document.withContext(document)) {
@@ -515,17 +659,33 @@ public abstract class AssistantInputScreen extends AssistantPageScreen {
     }
 
     @Override
+    public boolean keyPressed(net.minecraft.client.input.@NonNull KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE && this.backpack != null && this.backpack.close()) return true;
+        return super.keyPressed(event);
+    }
+
+    @Override
     public void onClose() {
         this.closePopups();
         this.stopRecognition();
         this.stopSpeech();
         this.clearTextInputFocus();
-        super.onClose();
+        if (this.menu.containerId < 0) this.minecraft.setScreen(null);
+        else super.onClose();
     }
 
     @Override
     public void removed() {
+        Element message = this.getLinkedDocument() == null ? null : this.getLinkedDocument().getElementById("message");
+        if (message != null) this.draft = message.getValue();
+        if (this.minecraft.player != null && this.minecraft.player.containerMenu == this.menu) {
+            ClientPacketListener connection = this.minecraft.getConnection();
+            if (connection != null && connection.isAcceptingMessages())
+                connection.send(new CloseAssistantC2SPayload(this.menu.containerId));
+            this.minecraft.player.containerMenu = this.minecraft.player.inventoryMenu;
+        }
         this.closePopups();
+        this.backpack = null;
         this.stopRecognition();
         this.stopSpeech();
         this.clearTextInputFocus();

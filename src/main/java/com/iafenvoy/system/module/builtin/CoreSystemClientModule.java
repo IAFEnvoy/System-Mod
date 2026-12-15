@@ -11,7 +11,6 @@ import com.iafenvoy.system.data.card.client.ClientCards;
 import com.iafenvoy.system.module.client.ClientModule;
 import com.iafenvoy.system.module.client.ClientModuleContext;
 import com.iafenvoy.system.screen.AssistantMessages;
-import com.iafenvoy.system.screen.gui.AssistantScreen;
 import com.iafenvoy.system.screen.gui.AssistantView;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -33,11 +32,8 @@ public final class CoreSystemClientModule implements ClientModule {
         module.command(EmotionCommands.node());
         module.localAction(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "close"), (source, _) -> AssistantMessages.dismissCard(source.id()));
         module.localAction(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "open"), (_, _) -> AssistantClient.open(AssistantClient.simpleMode(), ""));
-        module.localAction(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "workspace"), (_, arguments) -> {
-            AssistantClient.open(false, "");
-            if (Minecraft.getInstance().screen instanceof AssistantScreen screen)
-                screen.showPage(arguments.getOrDefault("page", "chat"));
-        });
+        module.localAction(Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "workspace"),
+                (_, arguments) -> AssistantClient.open(false, "", arguments.getOrDefault("page", "chat")));
         module.command(() -> AssistantClient.open(true, ""), "mode simple", "simple", "简约模式");
         module.command(() -> AssistantClient.open(false, ""), "mode full", "full", "完整模式");
         module.command(() -> {

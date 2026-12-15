@@ -93,7 +93,7 @@ DeepSeek 的 `thinking`、`reasoning_effort` 兼容只改变同一次请求的�
 
 下载地址必须是适配器允许的阿里云 OSS 域名（主机以 `.aliyuncs.com` 结尾且含 `.oss-`），HTTP 地址升级为 HTTPS。下载不携带百炼 Bearer 密钥，也不跟随重定向。这条路径存在于代码中，当前正常游戏播报优先使用前述 SSE 流式路径。
 
-实现入口：[阿里云 TTS 适配器](../src/main/java/com/iafenvoy/system/speech/aliyun/AliyunTtsProvider.java)、[合成请求字段](../src/main/java/com/iafenvoy/system/data/speech/AliyunTtsMessage.java)、[播报 session](../src/main/java/com/iafenvoy/system/speech/tts/AssistantSpeech.java)。
+Assistant Core 的 `AliyunTtsProvider` 负责合成请求。System 侧见[服务注册](../src/main/java/com/iafenvoy/system/registry/SystemServices.java)和[播报会话](../src/main/java/com/iafenvoy/system/speech/tts/AssistantSpeech.java)。
 
 ## 3. 客户端 ASR API
 
@@ -111,7 +111,7 @@ DeepSeek 的 `thinking`、`reasoning_effort` 兼容只改变同一次请求的�
 
 Token 签发只发生在玩家主动启动的识别 session 中，打开设置或保存凭据不会联网；签名 URL、Secret、Token 和上游正文均不记录到日志。Simple Voice Chat 只作为可选录音设备适配来源，未安装时使用 Java Sound；ASR 音频由本模组客户端直接上传 NLS。只有玩家发送识别文字或执行通知操作时，才进入正常助手请求；AccessKey、Token 和 ASR / TTS 用量不上传 Minecraft 服务端。
 
-实现入口：[Token 签发与缓存](../src/main/java/com/iafenvoy/system/speech/aliyun/AliyunNlsToken.java)、[阿里云 ASR 适配器](../src/main/java/com/iafenvoy/system/speech/aliyun/AliyunAsrProvider.java)、[ASR 配置](../src/main/java/com/iafenvoy/system/config/file/RecognitionConfig.java)、[录音与识别 session](../src/main/java/com/iafenvoy/system/speech/asr/AssistantRecognition.java)。
+Assistant Core 的 `AliyunAsrProvider` 和 `AliyunNlsToken` 负责识别请求及 Token 签发和缓存。System 侧见[服务注册](../src/main/java/com/iafenvoy/system/registry/SystemServices.java)、[ASR 配置](../src/main/java/com/iafenvoy/system/config/file/RecognitionConfig.java)和[录音与识别会话](../src/main/java/com/iafenvoy/system/speech/asr/AssistantRecognition.java)。
 
 ## 4. 独立音色工具使用的 API
 

@@ -32,4 +32,11 @@ public final class AgentException extends RuntimeException {
         }
         return AgentFailure.MODULE_FAILED;
     }
+
+    /** Model failure causes can contain generated content, provider details or rejected arguments. */
+    public static Throwable logCause(Failure failure, Throwable error) {
+        if (failure == AgentFailure.MODEL_INVALID || failure == AgentFailure.MODEL_UNAVAILABLE || failure == AgentFailure.MODEL_TIMEOUT)
+            return null;
+        return error;
+    }
 }

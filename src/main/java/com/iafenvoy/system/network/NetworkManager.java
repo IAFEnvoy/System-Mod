@@ -3,7 +3,10 @@ package com.iafenvoy.system.network;
 import com.iafenvoy.assistant.network.AssistantChannel;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.data.item.ItemSearchBatch;
+import com.iafenvoy.system.network.payload.CloseAssistantC2SPayload;
 import com.iafenvoy.system.network.payload.DisplayCardC2SPayload;
+import com.iafenvoy.system.network.payload.OpenAssistantC2SPayload;
+import com.iafenvoy.system.network.payload.SelectAssistantCardC2SPayload;
 import com.iafenvoy.system.network.payload.DisplayCardsS2CPayload;
 import com.iafenvoy.system.network.payload.TokenUsageRequestC2SPayload;
 import com.iafenvoy.system.network.payload.TokenUsageResponseS2CPayload;
@@ -24,9 +27,12 @@ public final class NetworkManager {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("7");
+        PayloadRegistrar registrar = event.registrar("8");
         ASSISTANT.register(registrar, ServerNetworkHandler::handleAssistantRequest, ServerNetworkHandler::assistantError);
         registrar
+                .playToServer(CloseAssistantC2SPayload.TYPE, CloseAssistantC2SPayload.CODEC, new MainThreadPayloadHandler<>(ServerNetworkHandler::handleCloseAssistant))
+                .playToServer(OpenAssistantC2SPayload.TYPE, OpenAssistantC2SPayload.CODEC, new MainThreadPayloadHandler<>(ServerNetworkHandler::handleOpenAssistant))
+                .playToServer(SelectAssistantCardC2SPayload.TYPE, SelectAssistantCardC2SPayload.CODEC, new MainThreadPayloadHandler<>(ServerNetworkHandler::handleSelectAssistantCard))
                 .playToServer(TokenUsageRequestC2SPayload.TYPE, TokenUsageRequestC2SPayload.CODEC, new MainThreadPayloadHandler<>(ServerNetworkHandler::handleTokenUsageRequest))
                 .playToServer(DisplayCardC2SPayload.TYPE, DisplayCardC2SPayload.CODEC, new MainThreadPayloadHandler<>(ServerNetworkHandler::handleDisplayCard))
                 .playToClient(DisplayCardsS2CPayload.TYPE, DisplayCardsS2CPayload.CODEC)

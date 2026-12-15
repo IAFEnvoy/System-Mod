@@ -1,13 +1,13 @@
 package com.iafenvoy.system.speech;
 
+import com.iafenvoy.assistant.speech.asr.AsrProvider;
+import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.assistant.util.CodecIO;
 import com.iafenvoy.saturn.util.FileAccess;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.config.ConfigInstance;
 import com.iafenvoy.system.data.usage.RecognitionUsage;
 import com.iafenvoy.system.data.usage.SpeechUsage;
-import com.iafenvoy.system.speech.asr.AsrProvider;
-import com.iafenvoy.system.speech.tts.TtsProvider;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.Minecraft;
@@ -27,8 +27,7 @@ import java.util.function.UnaryOperator;
  * Personal voice usage stays on this installation, across server changes and binding resets.
  */
 public final class LocalSpeechUsage {
-    private static final ThreadPoolExecutor WORKER = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>(), runnable -> {
+    private static final ThreadPoolExecutor WORKER = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), runnable -> {
         Thread thread = new Thread(runnable, "system-speech-usage");
         thread.setDaemon(true);
         return thread;

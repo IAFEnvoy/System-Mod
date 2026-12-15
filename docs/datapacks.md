@@ -28,6 +28,7 @@
 {
   "name": "example.system.sign_in.name",
   "description": "example.system.sign_in.description",
+  "binding_prompt": false,
   "personality_prompt": "example:personality/sign_in",
   "modules": [
     "system:signin",
@@ -38,6 +39,8 @@
   ]
 }
 ```
+
+`binding_prompt` 是可选布尔值，默认为 `true`。设为 `false` 时，首次绑定会跳过绑定成功卡片及其语音，以及启用 FTB Quests 时随绑定触发的新手礼包预览和任务概览。绑定仍会写入存档、初始化模块并同步客户端状态。
 
 `personality_prompt` 是可选的提示词 Identifier，使用 lenientOptionalFieldOf 读取；省略或字段无效时不附加人格。上例对应 `data/example/system/prompt/personality/sign_in.txt`，例如：
 

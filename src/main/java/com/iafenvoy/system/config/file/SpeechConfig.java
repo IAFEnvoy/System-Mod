@@ -1,5 +1,6 @@
 package com.iafenvoy.system.config.file;
 
+import com.iafenvoy.assistant.speech.aliyun.AliyunTtsProvider;
 import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.system.config.ConfigInstance;
 import com.iafenvoy.system.registry.SystemServices;
@@ -21,8 +22,8 @@ public record SpeechConfig(boolean enabled, String region, String model, String 
     public static final Codec<SpeechConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.BOOL.lenientOptionalFieldOf("enabled", false).forGetter(SpeechConfig::enabled),
             Codec.STRING.lenientOptionalFieldOf("region", "beijing").forGetter(SpeechConfig::region),
-            Codec.STRING.lenientOptionalFieldOf("model", "qwen3-tts-flash").forGetter(SpeechConfig::model),
-            Codec.STRING.lenientOptionalFieldOf("voice", "Cherry").forGetter(SpeechConfig::voice),
+            Codec.STRING.lenientOptionalFieldOf("model", AliyunTtsProvider.DEFAULT_MODEL).forGetter(SpeechConfig::model),
+            Codec.STRING.lenientOptionalFieldOf("voice", AliyunTtsProvider.DEFAULT_VOICE).forGetter(SpeechConfig::voice),
             Codec.STRING.lenientOptionalFieldOf("language", "Client").forGetter(SpeechConfig::language),
             Codec.intRange(0, 100).lenientOptionalFieldOf("volume", 80).forGetter(SpeechConfig::volume),
             Codec.BOOL.lenientOptionalFieldOf("cacheEnabled", false).forGetter(SpeechConfig::cacheEnabled),
@@ -36,7 +37,8 @@ public record SpeechConfig(boolean enabled, String region, String model, String 
     public static final List<String> LANGUAGES = List.of("Client", "Auto", "Chinese", "English", "German", "Italian", "Portuguese", "Spanish", "Japanese", "Korean", "French", "Russian");
 
     public static SpeechConfig defaults() {
-        return new SpeechConfig(false, "beijing", "qwen3-tts-flash", "Cherry", "Client", 80, false, true, true, false, true);
+        return new SpeechConfig(false, "beijing", AliyunTtsProvider.DEFAULT_MODEL, AliyunTtsProvider.DEFAULT_VOICE,
+                "Client", 80, false, true, true, false, true);
     }
 
     public boolean hasKey() {
@@ -61,14 +63,10 @@ public record SpeechConfig(boolean enabled, String region, String model, String 
     }
 
     public SpeechConfig providerDefaults(TtsProvider provider) {
-        if (provider instanceof com.iafenvoy.system.speech.tts.TtsProvider legacy)
-            return legacy.defaults(this);
         return provider.defaultVoice().map(voice -> this.withVoice(voice.model(), voice.name())).orElse(this);
     }
 
     public TtsProvider.Request request(TtsProvider provider, String text, String clientLanguage) {
-        if (provider instanceof com.iafenvoy.system.speech.tts.TtsProvider legacy)
-            return legacy.request(this, text, clientLanguage);
         return provider.request(text, this.region, this.model, this.voice, this.synthesisLanguage(clientLanguage));
     }
 

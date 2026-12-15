@@ -58,7 +58,7 @@ TTS 二进制接口不返回 usage。只有完整合成成功后才按输入估�
 
 ## 代码入口与依据
 
-`speech/deepseek` 保存两个供应商；`data/speech/DeepSeekTtsMessage`、`DeepSeekAsrMessage` 保存协议 Codec；实际服务由 `SystemServices.TTS / ASR` 的 CredentialManager 从 `DeepSeekCredential` 构造，不再经过服务 ID 或字段 Map。通用 `PcmWav` 同时供 ASR 上传封装和 TTS 完整 WAV 接口使用。
+Assistant Core 提供 `DeepSeekTtsProvider`、`DeepSeekAsrProvider` 及协议 Codec。System 在 `SystemServices.TTS` 和 `SystemServices.ASR` 注册构造函数，由 CredentialManager 按 `DeepSeekCredential` 创建服务。Assistant Core 的 `PcmWav` 供 ASR 上传封装及 TTS 完整 WAV 接口使用。
 
 - [TTS API](https://api-docs.deepseek.com/zh-cn/api/tts) · [TTS 指南与价格](https://api-docs.deepseek.com/zh-cn/guides/tts)
 - [ASR API](https://api-docs.deepseek.com/zh-cn/api/asr) · [ASR 指南与价格](https://api-docs.deepseek.com/zh-cn/guides/asr)

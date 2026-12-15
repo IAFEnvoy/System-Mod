@@ -61,7 +61,7 @@ FTB 启动概览的“查看任务”以及新手礼包的“领取礼包”“�
 
 手动停止与音频入队共用锁，停止后排空已缓冲的 PCM 即返回 EOF，不等待设备读取或关闭；自然录音结束也在设备关闭前发布 EOF，最后一帧在终止标志可见后复核。独立守护计时器对 session 执行 90 秒整体 / 15 秒收尾限制，终态和计时代次阻止迟到回调覆盖成功、错误或取消结果。执行器繁忙及后台失败会结束等待，日志保留本地错误码与完整异常堆栈（含 Caused by），不主动记录凭据、音频或识别文字。
 
-`AsrProvider` 位于 `speech.asr`，协议层不依赖 MC。供应商由 `SystemServices.ASR` 的 CredentialManager 按凭据类构造，内置为 DeepSeek / NLS。扩展登记 `SystemServices.ASR.register(ExampleCredential.class, ExampleAsrProvider::new)`，实现 `id()`、`configured()` 和 `request(RecognitionConfig)`，直接从具体凭据读取鉴权字段。供应商实现纯本地的 `validate`、`recognize(Request, AudioSource, Consumer<String>, Runnable requestStarted)` 和 `close`；`requestStarted` 在鉴权、连接完成后、首次发送识别命令前调用，开始统计本次识别，详见[注册表速查](registries.md)。凭据通过 `SystemCredentialTypes` 所在的正式类型注册表分派 Codec，字段、环境变量和编辑控件由实现自行定义；设置页仅选择账号，Manager 自动创建对应供应商。可选供应商自己的单位计费也需单独适配，不套用 NLS 次数单价。
+新供应商实现 Assistant Core 的 `com.iafenvoy.assistant.speech.asr.AsrProvider`。供应商由 `SystemServices.ASR` 的 CredentialManager 按凭据类构造，内置为 DeepSeek / NLS。扩展登记 `SystemServices.ASR.register(ExampleCredential.class, ExampleAsrProvider::new)`，实现 `id()`、`configured()` 和 `request(String region)`，直接从具体凭据读取鉴权字段。供应商实现纯本地的 `validate`、`recognize(Request, AudioSource, Consumer<String>, Runnable requestStarted)` 和 `close`；`requestStarted` 在鉴权、连接完成后、首次发送识别命令前调用，开始统计本次识别，详见[注册表速查](registries.md)。凭据通过 `SystemCredentialTypes` 所在的正式类型注册表分派 Codec，字段、环境变量和编辑控件由实现自行定义；设置页仅选择账号，Manager 自动创建对应供应商。可选供应商自己的单位计费也需单独适配，不套用 NLS 次数单价。
 
 ## 用量与费用
 

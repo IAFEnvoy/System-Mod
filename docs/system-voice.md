@@ -53,4 +53,4 @@
 - 明确短语与 `/player`、`/shop` 等指令由模块统一声明的 `CommandRegistry` 直接分派，不消耗路由模型调用；签到仍保留其必要的一次奖励选择调用。
 - GUI 的模式、隐私设置与编号选择由客户端明确解析；编号只映射当前回复的代码动作，不把任何模型文本当成可执行指令。
 
-固定模板位于 `assets/system/lang/zh_cn.json` 与 `en_us.json`，键集合一致。新增通知同时更新两种语言。绑定提示只在管理员 `grant` 成功落盘后显示；`revoke` 成功通知只在玩家文件已删除后显示。
+固定模板位于 `assets/system/lang/zh_cn.json` 与 `en_us.json`，键集合一致。新增通知同时更新两种语言。绑定提示在管理员 `grant` 首次绑定成功落盘后显示，由[系统定义](datapacks.md#系统定义)的 `binding_prompt` 控制，默认开启。`revoke` 成功通知只在玩家文件已删除后显示。

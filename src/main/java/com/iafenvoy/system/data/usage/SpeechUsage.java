@@ -1,7 +1,7 @@
 package com.iafenvoy.system.data.usage;
 
+import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.system.config.file.SpeechPricingConfig;
-import com.iafenvoy.system.speech.tts.TtsProvider;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

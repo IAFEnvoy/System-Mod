@@ -35,13 +35,6 @@ public final class AnchorRenameScreen extends AssistantInputScreen {
         this.source = source;
         this.anchor = anchor;
         this.name = name;
-        this.setPauseGame(false);
-        this.setShowDefaultBackground(false);
-        if (parent instanceof AssistantInputScreen screen) {
-            Document document = screen.getLinkedDocument();
-            Element message = document == null ? null : document.getElementById("message");
-            if (message != null) screen.draft = message.getValue();
-        }
     }
 
     @Override
@@ -71,8 +64,8 @@ public final class AnchorRenameScreen extends AssistantInputScreen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         Document document = this.getLinkedDocument();
         if (document != null) this.updateSave(document);
     }
@@ -101,6 +94,6 @@ public final class AnchorRenameScreen extends AssistantInputScreen {
     @Override
     public void onClose() {
         super.onClose();
-        this.minecraft.setScreen(this.parent);
+        returnTo(this.parent);
     }
 }

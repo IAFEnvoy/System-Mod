@@ -6,9 +6,11 @@ import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.screen.ApricityScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.NonNull;
 
+import java.net.URI;
 import java.net.URISyntaxException;
 
 /**
@@ -45,8 +47,15 @@ public abstract class AssistantPageScreen extends ApricityScreen {
     public static void openLink(String url) {
         Minecraft minecraft = Minecraft.getInstance();
         try {
-            // Reuse vanilla URL validation, chatLinks/chatLinksPrompt and return to the actual active screen.
-            clickUrlAction(minecraft, minecraft.screen, Util.parseAndValidateUntrustedUri(url));
+            URI uri = Util.parseAndValidateUntrustedUri(url);
+            if (minecraft.screen instanceof AssistantInputScreen input && input.getMenu().containerId >= 0
+                    && minecraft.options.chatLinks().get() && minecraft.options.chatLinksPrompt().get()) {
+                minecraft.setScreen(new ConfirmLinkScreen(accepted -> {
+                    if (accepted) Util.getPlatform().openUri(uri);
+                    minecraft.setScreen(null);
+                    AssistantInputScreen.returnTo(input);
+                }, uri.toString(), false));
+            } else clickUrlAction(minecraft, minecraft.screen, uri);
         } catch (URISyntaxException ignored) { /* Invalid external links remain inert. */ }
     }
 

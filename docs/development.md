@@ -17,8 +17,8 @@ System 的 `SystemServices.TTS` 和 `SystemServices.ASR` 指向 Assistant Core �
 | 模组与 Agent Java toolchain / 字节码 | 25 / Java 25 |
 | Gradle / ModDev | 9.2.1 / 2.0.148 |
 | Minecraft / NeoForge | 26.1.2 / 26.1.2.126 |
-| Assistant Core | 1.0-beta.1，开发时使用 `AssistantCore-MC` Git 子模块，运行时两端安装独立模组 JAR |
-| ApricityUI | 1.2.9；客户端最低版本 1.2.9 |
+| Assistant Core | 1.0 / CurseMaven 10216740，运行时客户端和服务端安装独立模组 JAR |
+| ApricityUI | 1.3.2，客户端和服务端均必装，提供助手容器菜单与槽位 |
 | CommonMark Java | 0.32.0；core、GFM tables、GFM strikethrough 三个 JAR 随模组 Jar-in-Jar 分发，用于客户端 Markdown |
 | Jupiter | CurseMaven 8569832 |
 | Saturn | 1.4-beta.1 / CurseMaven 9661688；客户端和服务端均必装，提供 CostTarget.display、Cost、模块 DataStorage、Codec 工具、压缩 NBT 文件、玩家信息视图及 HUD 编辑器 |
@@ -28,6 +28,7 @@ System 的 `SystemServices.TTS` 和 `SystemServices.ASR` 指向 Assistant Core �
 | Card JSON 编辑器（独立开发工具） | Vite 8.3.6；Node.js ^20.19.0 或 >=22.12.0，位于 html/card-editor；不进入模组 JAR |
 | Gson | 2.13.2；主项目直接声明依赖，Minecraft 提供运行时类 |
 | FTB Quests / Library / Teams | 26.1.2.8 / 26.1.2.9 / 26.1.2.4，可选 compileOnly |
+| Curios | 15.0.0+26.1.2，可选 `compileOnly`，为助手背包面板提供饰品槽位 |
 | LangChain4J | 已移除；使用 JDK HTTP 网关 |
 | 本地意图路由 | `directive-lexical-tfidf-v2`，组合语法 + 参数契约 + TF-IDF；JDK + 已有 Gson，无新增第三方依赖、native 或模型文件 |
 | 产物体积上限 | 完整 System JAR 不超过 10,000,000 字节，`jar` 任务强制检查 |
@@ -40,11 +41,7 @@ AUI 1.2.9 将布局状态从 `RenderElement` 拆到 `LayoutState`。卡片折叠
 
 Evaluate 发布 JAR 随 System 的 Jar-in-Jar 分发，不需额外下载；版本与 CurseForge 文件 ID 分别由 `evaluate_version`、`evaluate_file_id` 管理。它要求 Saturn 1.3.1 和 NeoForge 26.1.2.126。离线签到已接入其相对价值查询，商城与抽奖价格仍由数据包 Cost 定义；查询入口、返回值与线程约束见 [物品相对价值 API](evaluate-api.md)。
 
-首次克隆使用 `git clone --recurse-submodules https://github.com/IAFEnvoy/System-Mod.git`。已有工作区执行
-`git submodule update --init --recursive`。Gradle 默认将 `AssistantCore-MC` 作为独立构建引入，GitHub Actions
-使用 System 当前提交记录的子模块版本。发布时客户端和服务端均安装独立的 Assistant Core JAR。
-
-发布 Core 的新提交后，可在两个主仓库分别更新并提交各自的子模块指针。
+Gradle 从 CurseMaven 解析 Assistant Core 1.0。发布时客户端和服务端均安装独立的 Assistant Core JAR。
 
 System 在 `com.iafenvoy.system.agent` 装配工作流、权限、存储和事件，使用 `com.iafenvoy.assistant` 提供的动作与凭据注册表、作用域注册、本地语义匹配、模型网关和任务预算。语音供应商通过凭据工厂实例化，录音、界面、声音播放和用量账本由 System 管理。 [包职责与数据流](architecture.md) · [功能模块化](feature-modules.md)
 
@@ -52,7 +49,7 @@ System 在 `com.iafenvoy.system.agent` 装配工作流、权限、存储和事�
 .\gradlew.bat compileJava testModClasses jar
 ```
 
-编译 System 时会同时构建所需的 Assistant Core 类。FTB 查询、详情和领奖通过 System 的类型化 Tool 在进程内执行。
+编译 System 时会解析所需的 Assistant Core 类。FTB 查询、详情和领奖通过 System 的类型化 Tool 在进程内执行。
 
 模型请求统一使用 OpenAI Chat Completions 格式，默认保留 DeepSeek；专用思考参数按提供商隔离。配置与消息边界见 [模型接口与 DeepSeek 兼容](model-api.md)。
 
@@ -92,12 +89,12 @@ System 保留现有窗口布局，通过 `assistant-theme.css` 将 AUI 内置主
 | `data/store` | FileAgentStore、玩家记录、对话文件、业务回执模型与 AgentJournalDataStorage 实现 |
 | `data/database、data/prompt` | 存档共享/玩家数据库、知识索引；提示词快照、占位符和 txt 重载监听器 |
 | `data/module、data/catalog` | 模块定义、三类目录与 CommerceCatalog 注册表快照；SystemDefinition / LotteryPool 位于 data 根包 |
-| `data/action、data/condition、data/speech` | Saturn 扩展类型与语音网络载荷 |
+| `data/action、data/condition` | Saturn 扩展类型 |
 | `data/card、data/card/client` | 公共 CardData/Builder/View/Update、动作和播报描述；客户端快照与统一动作控制器 |
 | `screen/card、screen/card/node` | 卡片模板、节点 dispatch Codec、渲染、占位符和资源重载 |
 | `screen、screen/gui` | 工作台、设置、用量界面与通知队列 |
 | `speech/quest` | 任务口播格式化、模型整理和背景分类缓存，通过 Agent 上下文共用预算与计量 |
-| `speech/aliyun、speech/tts、speech/asr` | 语音供应商协议、流式播放会话、音频缓存与可取消录音 |
+| `speech/tts、speech/asr` | 流式播放会话、音频缓存、可取消录音与用量统计 |
 | Assistant Core `search` | Search / Fetch 协议、DeepSeek 客户端、逐请求生命周期、SearchGateway 用量信息及 SearchResearch 证据整理；System 模块负责授权和卡片 |
 | `registry` | 静态和数据包注册表声明、按键/声音/协议注册项、客户端模块缓存与语音工厂 Map |
 | `config` | Agent、模型、语义、客户端、语音与计费配置及 ConfigInstance |
@@ -172,6 +169,15 @@ Assistant Core 管理 Agent 请求、响应及连接代次。System 通过自己
 `AgentAction.CODEC` 通过正式 `AssistantRegistries.ACTION_TYPE` 的 `byNameCodec().dispatch(...)` 按 `moduleId` 选择实例返回的 MapCodec；参数平铺为 `{"moduleId":"system:item_query","query":"stone"}`。`ModuleRegistry.call` 根据 Codec 注册 ID 定位当前服务器已安装模块并核对实例身份。指令、语义提取和按钮解码共用 `AgentAction.validate` 校验 Java 创建的动作；模型只接受当前可用目录中的动作。未安装模块、事件专用模块、`structuredOnly()` 模块不会成为模型可选能力。网络、配置和事件存档在边界使用 Codec，内部直接传 `AgentAction`，没有额外的 type/value 包装。
 
 `AgentCodecs.strict` 在原版 Codec 基础上额外拒绝未知键和显式 null；精确整数 Codec 拒绝小数和溢出值，避免原版 `Codec.INT` 的截断行为影响索引。业务参数的缺省值由严格 `optionalFieldOf` 提供，类型错误不静默回退；配置字段统一使用 `lenientOptionalFieldOf` 回退默认值，两者互不影响。Codec 解析失败不接受部分结果。写工具回放要求指纹完全一致，再由对应工具的结果 Codec 恢复对象；不匹配时拒绝执行，不归一旧格式，也不重新执行已完成写操作。
+
+### 助手背包和卡片槽位
+
+完整版和简版都使用 AUI 容器。背包从上到下显示装备、副手及扩展槽位、主物品栏和快捷栏。服务端安装 Curios 时会注册可见的饰品槽和外观槽。槽位在打开菜单时绑定，Curios 增加槽位后可重新打开助手刷新布局。
+
+- 在通用初始化阶段调用 `com.iafenvoy.system.api.BackpackSlots.register(id, provider)` 扩展背包。每次打开助手时，提供器收到 `ServerPlayer`，按返回顺序追加 `Entry(Component label, Slot slot)`。每次提供新建的原版 `Slot`，并绑定到实际存储。返回空列表表示当前玩家没有扩展槽位。扩展槽默认只接收普通容器操作。显式传入 `new BackpackSlots.Entry(label, slot, true)` 后，卡片 Shift 转移会在快捷栏和主物品栏之后尝试该槽位。
+- 在通用初始化阶段调用 `com.iafenvoy.system.api.CardSlots.register(id, dataClass, provider)` 给 `CardData` 类型挂载原版 `Container`。提供器应返回当前玩家的存储，或返回 `null` 表示该玩家不可用。菜单打开期间需要保持容器与格数稳定。同类型卡片共用一个容器，槽位挂在该类型最新的可操作卡片上。第四个参数 `allowBackpackShift` 默认为 `false`，传入 `true` 后，如果该卡片是服务端发布且当前显示的最新卡片，背包 Shift 转移可以向其存入物品。目标不存在、拒收或已满时，剩余物品留在源槽。
+- 系统空间卡片提供独立的 27 格手动储物区，随玩家保存，支持从背包 Shift 存入。待领取内容继续显示在卡片的条目区域。
+
 
 ### 客户端物品搜索附件
 
@@ -412,7 +418,7 @@ AssistantServer 统一拥有 AgentDatabases：`<存档>/system/database/shared.d
 - `config/file/SearchConfig`、`SearchPricingConfig`：分别管理连接与按千次价格；凭据从 `ApiConfig` 的 SEARCH 绑定解析，默认和模型共用 DeepSeek 凭据。
 - `assistant/usage/AssistantUsage`：在 Core 的 SearchGateway 请求开始回调中快照价格，收到操作类型、成功、计费和未知状态后计算金额，再由主线程写入账本；Core 不读取价格配置、不计算金额。
 - `config/credential`、`registry/SystemCredentialTypes`、`registry/SystemServices`、`screen/gui/ApiSettings`：凭据实现自己的 Codec、环境变量和控件，正式注册表分派类型；各用途 CredentialManager 直接创建实际服务，只选择账号，不保存服务 ID。设置编辑副本、标脏并立即保存；模型与搜索按请求捕获连接和凭据，语音继续独立会话，不同步密钥，见[API 管理](api-management.md)。
-- `speech/deepseek`、`data/speech/DeepSeek*Message`：HTTP PCM 流式合成、内存 WAV multipart 识别及协议 Codec；AsrProvider 可观察返回音频时长，SpeechPricingConfig 支持 SECONDS 逐次取整计费。详见[DeepSeek 语音](deepseek-speech.md)。
+- Assistant Core 提供 DeepSeek 的流式 PCM 合成与 WAV 识别，`AsrProvider` 可接收识别结果中的音频时长。System 的 `SpeechPricingConfig` 支持 `SECONDS` 逐次取整计费。详见[DeepSeek 语音](deepseek-speech.md)。
 - `data/usage/SearchUsage`：不可变计数，合入现有世界 SavedData 与 StreamCodec 快照；客户端语音账本不上传。
 
 system:question 默认 6 次模型、9 次工具、20 步、90 秒，单次模型最多 20 秒，查库／内部 FTB 查询和网络步骤共用预算。Descriptor.optionalTools 声明可选只读依赖，未启用搜索模块不会禁用本地问答。数据库为空且模块启用时，DeepSeek 自动启用服务端搜索；其他模型仍需 QuestionInput.allowWeb 明确允许。localOnly 和 `/question` 禁止两种联网方式；有本地结果或查库失败均不搜索。原生联网不用 JSON 模式或自定义函数，也不执行 Search/Fetch；联网本身免费，Token 与模型限额正常统计，失败不降级收费。详见[搜索配置与流程](search-api.md)。

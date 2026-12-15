@@ -31,12 +31,6 @@ public record RecognitionConfig(boolean enabled, String region, boolean autoSend
         }
     }
 
-    public AsrProvider.Request request(AsrProvider provider) {
-        if (provider instanceof com.iafenvoy.system.speech.asr.AsrProvider legacy)
-            return legacy.request(this);
-        return provider.request(this.region);
-    }
-
     @Override
     public @NonNull String toString() {
         return "RecognitionConfig[enabled=" + this.enabled + "]";

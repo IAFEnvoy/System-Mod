@@ -78,7 +78,7 @@ public final class AssistantPlayers {
         if (this.notificationsEnabled(player)) ServerNetworkHandler.notice(player, result);
     }
 
-    // Only a new successful binding schedules onboarding; login merely restores notification readiness.
+    // Onboarding is queued by a new binding with prompts enabled.
     public boolean consumeBindingIntroduction(ServerPlayer player) {
         return this.notificationsEnabled(player) && this.pendingBindingIntroductions.remove(player.getUUID());
     }
@@ -109,9 +109,11 @@ public final class AssistantPlayers {
                 return;
             boolean fresh = answer.messageKey().equals("system.result.bound");
             if (answer.isSuccess() && fresh) {
-                ServerNetworkHandler.binding(player, BindingResponse.Change.BOUND, SystemResults.data("system.result.bound",
-                        new BindingCardData(player.getName().getString(), definition.name(), definition.description())));
-                this.pendingBindingIntroductions.add(uuid);
+                if (definition.bindingPrompt()) {
+                    ServerNetworkHandler.binding(player, BindingResponse.Change.BOUND, SystemResults.data("system.result.bound",
+                            new BindingCardData(player.getName().getString(), definition.name(), definition.description())));
+                    this.pendingBindingIntroductions.add(uuid);
+                }
                 this.login(player);
             } else ServerNetworkHandler.notice(player, answer);
         }));

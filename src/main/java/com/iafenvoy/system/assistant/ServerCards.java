@@ -3,6 +3,7 @@ package com.iafenvoy.system.assistant;
 import com.iafenvoy.assistant.AgentResult;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
+import com.iafenvoy.system.data.card.CardData;
 import com.iafenvoy.system.data.card.CardReference;
 import com.iafenvoy.system.data.card.CardUpdate;
 
@@ -14,9 +15,12 @@ import java.util.*;
 public final class ServerCards {
     private static final Map<UUID, Map<UUID, Version>> PLAYERS = new HashMap<>();
 
+    private static final Map<UUID, UUID> LATEST = new HashMap<>();
+
     private static final class Version {
         long issued;
         long reserved;
+        Class<? extends CardData> type;
 
         Version(long revision) {
             this.issued = this.reserved = revision;
@@ -31,19 +35,39 @@ public final class ServerCards {
 
     public static synchronized void clear(UUID player) {
         PLAYERS.remove(player);
+        LATEST.remove(player);
     }
 
     public static synchronized void publish(UUID player, AgentResult<CardUpdate> result) {
         Map<UUID, Version> cards = PLAYERS.computeIfAbsent(player, _ -> new HashMap<>());
         for (CardUpdate update : result.cards()) {
-            if (update.mode() == CardUpdate.Mode.REMOVE) cards.remove(update.ref().id());
-            else cards.compute(update.ref().id(), (_, previous) -> {
-                if (previous == null) return new Version(update.ref().revision());
-                previous.issued = Math.max(previous.issued, update.ref().revision());
-                previous.reserved = Math.max(previous.reserved, previous.issued);
-                return previous;
-            });
+            UUID id = update.ref().id();
+            long revision = update.ref().revision();
+            Version current = cards.get(id);
+            if (current != null && current.issued >= revision) continue;
+            if (update.mode() == CardUpdate.Mode.REMOVE) {
+                cards.remove(id);
+                LATEST.remove(player, id);
+                continue;
+            }
+            if (current == null && update.mode() != CardUpdate.Mode.SHOW) continue;
+            Version next = cards.computeIfAbsent(id, _ -> new Version(revision));
+            next.issued = revision;
+            next.reserved = Math.max(next.reserved, revision);
+            update.data().ifPresent(data -> next.type = data.getClass());
+            if (update.mode() == CardUpdate.Mode.SHOW && !result.silent()) LATEST.put(player, id);
         }
+    }
+
+    public static synchronized boolean latestType(UUID player, CardReference reference, Class<? extends CardData> type) {
+        if (reference == null || !reference.id().equals(LATEST.get(player))) return false;
+        Version version = PLAYERS.get(player).get(reference.id());
+        return version != null && version.issued == reference.revision() && version.type == type;
+    }
+
+    public static synchronized boolean hasType(UUID player, Class<? extends CardData> type) {
+        Map<UUID, Version> cards = PLAYERS.get(player);
+        return cards != null && cards.values().stream().anyMatch(card -> card.type == type);
     }
 
     public static synchronized Ticket begin(UUID player, CardReference source) {

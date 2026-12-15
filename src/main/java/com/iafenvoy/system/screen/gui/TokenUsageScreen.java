@@ -80,9 +80,7 @@ public final class TokenUsageScreen extends AssistantPageScreen {
     private TokenUsageScreen(Screen parent) {
         super("system/assistant-usage.html");
         this.parent = parent;
-        this.setPauseGame(false);
-        this.setShowDefaultBackground(false);
-    }
+            }
 
     public TokenUsageScreen(Screen parent, TokenUsageResponseS2CPayload initial) {
         this(parent);
@@ -284,7 +282,7 @@ public final class TokenUsageScreen extends AssistantPageScreen {
     @Override
     public void onClose() {
         super.onClose();
-        if (this.parent != null) this.minecraft.setScreen(this.parent);
+        if (this.parent != null) AssistantInputScreen.returnTo(this.parent);
     }
 
     @Override

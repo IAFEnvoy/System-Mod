@@ -153,7 +153,7 @@ python tools/voice_design.py --lang zh upload reference.wav --model voice-enroll
 
 ## 接口与边界
 
-- `com.iafenvoy.system.speech.tts.TtsProvider` 是无 MC 依赖的合成接口，保留 WAV 字节接口，并提供可选的流式 PCM 回调。供应商由 `SystemServices.TTS` 的 CredentialManager 按凭据类构造，内置为 DeepSeek / 百炼；扩展调用 `SystemServices.TTS.register(ExampleCredential.class, ExampleTtsProvider::new)`，选择账号后直接创建服务。供应商从具体凭据读取鉴权字段，负责 `configured()`、`request(...)`、本地验证、协议与关闭。收费表另将短名补为 `system:` 后匹配；新供应商自行校验协议参数。完整示例见[注册表速查](registries.md)。
+- 新供应商实现 Assistant Core 的 `com.iafenvoy.assistant.speech.tts.TtsProvider`。该接口保留 WAV 字节接口，并提供可选的流式 PCM 回调。供应商由 `SystemServices.TTS` 的 CredentialManager 按凭据类构造，内置为 DeepSeek / 百炼；扩展调用 `SystemServices.TTS.register(ExampleCredential.class, ExampleTtsProvider::new)`，选择账号后直接创建服务。供应商从具体凭据读取鉴权字段，负责 `configured()`、`request(...)`、本地验证、协议与关闭。收费表另将短名补为 `system:` 后匹配；新供应商自行校验协议参数。完整示例见[注册表速查](registries.md)。
 - `AliyunTtsProvider` 通过共享的 `HttpTransport` 实现两种阿里云 HTTP 协议，MC 默认使用上述 SSE 路径。保留的非流式接口总响应超时 45 秒，音频下载 25 秒；JSON 最大 12MiB，音频最大 8MiB。无重定向、无自动重试。非流式下载仅接受阿里云 OSS 音频域名，旧 HTTP URL 升级 HTTPS，下载不携带 Bearer。
 - `AssistantSpeech.Session` 由界面和当前通知持有；全局只保留当前朗读及一个待启动项，新朗读替换旧项，文字队列由 `AssistantMessages` 管理。关闭 session 同时取消在途 Future、PCM 和播放，已关闭的 session 不能重新提交。单个合成工作线程及单个工作等待槽保持有界；请求、SSE 解析及旧供应商 WAV 解码不占 MC 线程，旧代次结果不得重新开始播放。
 - 本地用量账本不在启动播报时同步读取文件；加载、费用计算和保存由独立 `system-speech-usage` 串行执行器处理。用量界面只读取最新快照，不等待后台锁或磁盘。网络请求、SSE 解析、WAV 解码和音频缓存仍在合成后台线程；主线程只管理会话和播放状态。

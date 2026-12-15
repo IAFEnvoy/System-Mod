@@ -463,10 +463,12 @@ public final class ModuleManager implements AutoCloseable {
      * Coalesce memory-only module mutations into worker-side persistence without blocking the game thread.
      */
     public void flush(UUID player) {
-        if (!this.flushing.add(player)) {
-            // Never drop a later request: an in-flight flush may have read the cache before these changes.
-            this.flushPending.add(player);
-            return;
+        synchronized (this.flushing) {
+            if (!this.flushing.add(player)) {
+                // An in-flight flush may have read the cache before these changes.
+                this.flushPending.add(player);
+                return;
+            }
         }
         long incarnation = this.engine.incarnation(player);
         AgentStore<PlayerData> store = this.engine.playerStore(player);
@@ -474,11 +476,15 @@ public final class ModuleManager implements AutoCloseable {
             store.flush(player);
             return null;
         }).whenComplete((_, error) -> {
-            this.flushing.remove(player);
+            boolean pending;
+            synchronized (this.flushing) {
+                this.flushing.remove(player);
+                pending = this.flushPending.remove(player);
+            }
             if (error != null && this.engine.current(player, incarnation))
                 SystemMod.LOGGER.warn("Unable to flush player module data for {}", player, error);
             // The closed manager has already handed pending data to the store; the store flushes on close.
-            if (!this.closed && this.flushPending.remove(player)) this.flush(player);
+            if (!this.closed && pending) this.flush(player);
         });
     }
 

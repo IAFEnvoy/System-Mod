@@ -8,9 +8,13 @@ import com.iafenvoy.system.data.card.CardUpdate;
 import com.iafenvoy.system.data.card.client.ClientCards;
 import com.iafenvoy.system.screen.card.CardPresentation;
 import com.iafenvoy.system.screen.card.CardTemplates;
+import com.iafenvoy.system.screen.menu.AssistantMenu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 
+import java.util.List;
 import java.util.Objects;
 
 import static com.iafenvoy.system.screen.gui.AssistantView.*;
@@ -24,10 +28,8 @@ public final class AssistantSimpleScreen extends AssistantInputScreen {
     private AgentResult<CardUpdate> renderedResult;
     private String renderedFallback = "";
 
-    public AssistantSimpleScreen(String draft) {
-        super("system/assistant-simple.html", draft);
-        this.setPauseGame(false);
-        this.setShowDefaultBackground(false);
+    public AssistantSimpleScreen(AssistantMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
     }
 
     @Override
@@ -41,8 +43,8 @@ public final class AssistantSimpleScreen extends AssistantInputScreen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         Document document = this.getLinkedDocument();
         if (document == null) return;
         if (this.revision != AssistantClient.revision() || this.templateRevision != CardTemplates.revision())
@@ -68,6 +70,7 @@ public final class AssistantSimpleScreen extends AssistantInputScreen {
         this.renderedFallback = fallback;
         text(document.getElementById("status"), tr(busy ? "system.ui.working" : "system.ui.ready"));
         text(document.getElementById("send"), tr(busy ? "system.ui.working" : "system.ui.send"));
+        this.updateShiftTarget(result == null ? List.of() : result.cards(), true);
         if (!redraw) return;
         Element speech = document.getElementById("current_result");
         speech.setInnerHTML("");
@@ -75,18 +78,16 @@ public final class AssistantSimpleScreen extends AssistantInputScreen {
         else {
             int index = 1;
             for (CardUpdate card : result.cards()) {
-                speech.appendChild(CardPresentation.of(card, result.messageKey(), CardContext.Mode.SIMPLE, index - 1).render(document));
+                speech.appendChild(this.markCardSlots(CardPresentation.of(card, result.messageKey(),
+                        CardContext.Mode.SIMPLE, index - 1).render(document), card));
                 index += ClientCards.view(card).buttons().size();
             }
             if (index > 1) speech.appendChild(element(document, "div", "card_context", tr("system.ui.simple_actions")));
         }
+        this.mountCardSlots(document, speech, result == null ? List.of() : result.cards());
         Element area = document.getElementById("speech");
         area.scrollTop = 0;
         area.targetScrollTop = 0;
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
 }

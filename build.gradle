@@ -12,13 +12,6 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
-def assistantCore = gradle.includedBuild('assistant-core')
-def assistantCoreMetadata = new Properties()
-def assistantCoreProperties = layout.projectDirectory.file(
-        assistantCore.projectDir.toPath().resolve('gradle.properties').toString())
-assistantCoreMetadata.load(new StringReader(providers.fileContents(assistantCoreProperties).asText.get()))
-def assistantCoreVersion = assistantCoreMetadata.getProperty('mod_version')
-
 sourceSets.main.resources {
     srcDir('src/generated/resources')
 
@@ -39,6 +32,7 @@ repositories {
     maven { url = "https://maven.sighs.cc/repository/maven-public/" }
     maven { url = 'https://maven.ftb.dev/releases' }
     maven { url = "https://maven.blamejared.com/" }
+    maven { url = "https://maven.theillusivec4.top/" }
 }
 
 base {
@@ -116,7 +110,7 @@ configurations {
 }
 
 dependencies {
-    implementation jarJar("com.iafenvoy.assistant:assistant-core:" + assistantCoreVersion)
+    implementation "curse.maven:assistant-core-1867510:10216740"
     implementation "curse.maven:jupiter-1072905:8569832"
     implementation "curse.maven:saturn-lib-1767455:${saturn_file_id}"
     // Runtime provided by Saturn's bundled exp4j; strict salvage evaluation must not swallow formula failures.
@@ -129,6 +123,8 @@ dependencies {
 
     // SVC for optional voice input support
     localRuntime "curse.maven:simple-voice-chat-416089:${voicechat_file_id}"
+
+    compileOnly "top.theillusivec4.curios:curios-neoforge:$curios_version"
 
     implementation "curse.maven:jade-324717:8651070"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
@@ -153,7 +149,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            assistant_core_version : assistantCoreVersion,
+            apricityui_version     : apricityui_version,
+            assistant_core_version : assistant_core_version,
             ftb_quests_version     : ftb_quests_version,
             saturn_version         : saturn_version,
     ]

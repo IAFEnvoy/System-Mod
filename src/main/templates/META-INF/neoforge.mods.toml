@@ -54,6 +54,6 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "apricityui"
 type = "required"
-versionRange = "[1.2.9,)"
+versionRange = "[${apricityui_version},)"
 ordering = "AFTER"
-side = "CLIENT"
+side = "BOTH"

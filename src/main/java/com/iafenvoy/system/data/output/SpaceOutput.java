@@ -75,6 +75,6 @@ public record SpaceOutput(long revision, List<Entry> entries, Component feedback
             builder.actionParameter("disabled", entry.blocked);
             builder.actionParameter("label", Component.translatable(entry.choice ? "system.choice.entry" : "system.ui.space_take_entry", entry.name, entry.amount));
         }
-        return builder.serverButton("inventory", "system.space.deposit_title", Identifier.fromNamespaceAndPath(SystemMod.MOD_ID, "space_inventory"), Map.of()).actionParameter("footer", true);
+        return builder;
     }
 }

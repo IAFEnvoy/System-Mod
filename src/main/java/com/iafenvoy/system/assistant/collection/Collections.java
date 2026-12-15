@@ -108,7 +108,7 @@ public final class Collections {
     static Registration capture(ServerPlayer player, Identifier collection, CollectionDefinition definition,
                                 Set<Identifier> registered, List<ItemStack> items) {
         return new Registration(collection, definition, definition.entries().stream()
-                .filter(entry -> !registered.contains(entry.id()) && items.stream().anyMatch(entry.predicate()::test))
+                .filter(entry -> !registered.contains(entry.id()) && items.stream().anyMatch(entry.predicate()))
                 .map(entry -> capture(player, collection, entry.id())).toList());
     }
 

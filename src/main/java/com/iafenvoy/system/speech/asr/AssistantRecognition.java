@@ -50,7 +50,7 @@ public final class AssistantRecognition {
     public static void validate() throws SpeechException {
         RecognitionConfig config = RecognitionConfig.INSTANCE.get();
         try (AsrProvider provider = selected()) {
-            provider.validate(config.request(provider));
+            provider.validate(provider.request(config.region()));
         }
     }
 
@@ -109,7 +109,7 @@ public final class AssistantRecognition {
             RecognitionUsageTracker accounting = null;
             try (AsrProvider provider = SystemServices.ASR.create(credential).orElseThrow(() -> new SpeechException("provider"));
                  RecognitionRecording capture = this.microphone) {
-                AsrProvider.Request request = config.request(provider);
+                AsrProvider.Request request = provider.request(config.region());
                 RecognitionUsageTracker tracker = new RecognitionUsageTracker(provider.id(), request.region());
                 accounting = tracker;
                 provider.validate(request);

@@ -24,13 +24,14 @@ import com.iafenvoy.system.data.output.SpaceOutput;
 import com.iafenvoy.system.module.client.ClientItemSearch;
 import com.iafenvoy.system.module.client.ClientModuleCaches;
 import com.iafenvoy.system.network.NetworkManager;
+import com.iafenvoy.system.network.payload.OpenAssistantC2SPayload;
 import com.iafenvoy.system.registry.SystemResourceKeys;
 import com.iafenvoy.system.screen.AssistantCardDisplay;
 import com.iafenvoy.system.screen.AssistantMessages;
 import com.iafenvoy.system.screen.emotion.EmotionHudState;
 import com.iafenvoy.system.screen.gui.AssistantInputScreen;
 import com.iafenvoy.system.screen.gui.AssistantScreen;
-import com.iafenvoy.system.screen.gui.AssistantSimpleScreen;
+import com.iafenvoy.system.screen.menu.AssistantMenu;
 import com.iafenvoy.system.speech.tts.AssistantSpeech;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -93,8 +94,23 @@ public final class AssistantClient {
     }
 
     public static void open(boolean simple, String draft) {
+        open(simple, draft, "chat");
+    }
+
+    public static void open(boolean simple, String draft, String page) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.getConnection() == null) return;
+        if (minecraft.screen instanceof AssistantScreen screen && !simple && (draft == null || draft.isBlank())) {
+            configureMode(false);
+            screen.showPage(page);
+            return;
+        }
+        if (minecraft.player.containerMenu instanceof AssistantMenu)
+            minecraft.player.closeContainer();
         configureMode(simple);
-        Minecraft.getInstance().setScreen(simple ? new AssistantSimpleScreen(draft) : new AssistantScreen(draft == null ? "" : draft));
+        String text = draft == null ? "" : draft;
+        if (text.length() > 4000) text = text.substring(0, text.offsetByCodePoints(0, 2000));
+        minecraft.getConnection().send(new OpenAssistantC2SPayload(simple, text, page));
     }
 
     public static boolean submitText(String text) {

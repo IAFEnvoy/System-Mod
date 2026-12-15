@@ -1,10 +1,10 @@
 package com.iafenvoy.system.config.file;
 
+import com.iafenvoy.assistant.speech.asr.AsrProvider;
+import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.saturn.util.codec.MiscCodecs;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.config.ConfigInstance;
-import com.iafenvoy.system.speech.asr.AsrProvider;
-import com.iafenvoy.system.speech.tts.TtsProvider;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;

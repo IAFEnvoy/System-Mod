@@ -31,6 +31,7 @@ public final class AssistantRecognitionKeys {
     private static Screen owner;
     private static AssistantRecognition.Session session;
     private static boolean held;
+    private static boolean awaitingAssistant;
 
     private AssistantRecognitionKeys() {
     }
@@ -99,7 +100,10 @@ public final class AssistantRecognitionKeys {
                 minecraft.setScreen(new AssistantSettingsScreen(null, AssistantSettingsScreen.Tab.VOICE));
                 return true;
             }
+            held = true;
+            awaitingAssistant = true;
             AssistantClient.open(AssistantClient.simpleMode(), "");
+            return true;
         }
         if (!(minecraft.screen instanceof AssistantScreen || minecraft.screen instanceof AssistantSimpleScreen))
             return false;
@@ -123,6 +127,7 @@ public final class AssistantRecognitionKeys {
             else session.close();
         }
         held = false;
+        awaitingAssistant = false;
         owner = null;
         session = null;
     }
@@ -137,6 +142,14 @@ public final class AssistantRecognitionKeys {
         if (minecraft.player == null || !minecraft.isWindowActive()) {
             release();
             return;
+        }
+        if (awaitingAssistant && (minecraft.screen instanceof AssistantScreen || minecraft.screen instanceof AssistantSimpleScreen)) {
+            AssistantInputScreen screen = (AssistantInputScreen) minecraft.screen;
+            awaitingAssistant = false;
+            if (screen.startRecognition()) {
+                owner = screen;
+                session = screen.recognitionSession();
+            }
         }
         if (minecraft.screen != owner || session == null || session.finished() || !session.active()) {
             if (session != null) session.close();

@@ -237,7 +237,7 @@ NODES.register(bus);
 
 ### 新语音供应商
 
-凭据类型向 `CREDENTIAL_TYPE` 登记 MapCodec，实际服务向对应 Manager 登记具体凭据类和构造器：
+凭据类型向 `CREDENTIAL_TYPE` 登记 MapCodec。合成与识别服务分别实现 Assistant Core 的 `com.iafenvoy.assistant.speech.tts.TtsProvider` 和 `com.iafenvoy.assistant.speech.asr.AsrProvider`，再向对应 Manager 登记凭据类和构造器。
 
 ```java
 SystemServices.TTS.register(ExampleCredential.class, ExampleTtsProvider::new);

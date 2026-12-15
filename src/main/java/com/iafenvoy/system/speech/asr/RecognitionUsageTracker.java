@@ -1,5 +1,6 @@
 package com.iafenvoy.system.speech.asr;
 
+import com.iafenvoy.assistant.speech.asr.AsrProvider;
 import com.iafenvoy.system.speech.LocalSpeechUsage;
 
 import java.util.concurrent.atomic.AtomicBoolean;

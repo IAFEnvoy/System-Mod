@@ -8,6 +8,7 @@ import com.iafenvoy.system.data.store.Delivery;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -16,27 +17,53 @@ import java.util.stream.Stream;
  * General typed space contents and their optional reward provenance share one durable transaction.
  */
 public final class SpaceDataStorage extends DataStorage {
+    public static final int MANUAL_SLOT_COUNT = 27;
     public static final MapCodec<SpaceDataStorage> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.unboundedMap(Codec.STRING, Delivery.CODEC).optionalFieldOf("deliveries", Map.of()).forGetter(SpaceDataStorage::getDeliveries),
             Codec.unboundedMap(Codec.STRING, SpaceEntry.CODEC).optionalFieldOf("entries", Map.of()).forGetter(SpaceDataStorage::getEntries),
             Codec.unboundedMap(Codec.STRING, ChoiceReceipt.CODEC).optionalFieldOf("choices", Map.of()).forGetter(SpaceDataStorage::choices),
-            Codec.unboundedMap(Codec.STRING, SpaceDeposit.CODEC).optionalFieldOf("deposits", Map.of()).forGetter(SpaceDataStorage::deposits)
+            Codec.unboundedMap(Codec.STRING, SpaceDeposit.CODEC).optionalFieldOf("deposits", Map.of()).forGetter(SpaceDataStorage::deposits),
+            ItemStack.OPTIONAL_CODEC.listOf(0, MANUAL_SLOT_COUNT).optionalFieldOf("manual_items", List.of()).forGetter(value -> value.manualItems)
     ).apply(i, SpaceDataStorage::new));
     private final Map<String, Delivery> deliveries;
     private final Map<String, SpaceEntry> entries;
     private final Map<String, ChoiceReceipt> choices;
     private final Map<String, SpaceDeposit> deposits;
+    private List<ItemStack> manualItems;
 
     public SpaceDataStorage() {
-        this(Map.of(), Map.of(), Map.of(), Map.of());
+        this(Map.of(), Map.of(), Map.of(), Map.of(), List.of());
     }
 
     private SpaceDataStorage(Map<String, Delivery> deliveries, Map<String, SpaceEntry> entries,
-                             Map<String, ChoiceReceipt> choices, Map<String, SpaceDeposit> deposits) {
+                             Map<String, ChoiceReceipt> choices, Map<String, SpaceDeposit> deposits,
+                             List<ItemStack> manualItems) {
         this.deliveries = new LinkedHashMap<>(deliveries);
         this.entries = new LinkedHashMap<>(entries);
         this.choices = new LinkedHashMap<>(choices);
         this.deposits = new LinkedHashMap<>(deposits);
+        this.manualItems = copyItems(manualItems);
+    }
+
+    public List<ItemStack> manualItems() {
+        return copyItems(this.manualItems);
+    }
+
+    public boolean setManualItems(List<ItemStack> items) {
+        if (items.size() != MANUAL_SLOT_COUNT) throw new IllegalArgumentException("Invalid manual space slot count");
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack original = slot < this.manualItems.size() ? this.manualItems.get(slot) : ItemStack.EMPTY;
+            if (!ItemStack.matches(original, items.get(slot))) {
+                this.manualItems = copyItems(items);
+                this.markDirty();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<ItemStack> copyItems(List<ItemStack> items) {
+        return items.stream().map(ItemStack::copy).toList();
     }
 
     public Map<String, SpaceEntry> getEntries() {
@@ -290,6 +317,6 @@ public final class SpaceDataStorage extends DataStorage {
     public SpaceDataStorage copy() {
         Map<String, Delivery> copy = new LinkedHashMap<>();
         this.deliveries.forEach((key, value) -> copy.put(key, value.copy()));
-        return new SpaceDataStorage(copy, this.entries, this.choices, this.deposits);
+        return new SpaceDataStorage(copy, this.entries, this.choices, this.deposits, this.manualItems);
     }
 }

@@ -8,6 +8,7 @@ import com.iafenvoy.assistant.module.AgentModule;
 import com.iafenvoy.assistant.routing.RouteDecision;
 import com.iafenvoy.assistant.routing.RouteSource;
 import com.iafenvoy.assistant.storage.AgentStore;
+import com.iafenvoy.saturn.runtime.resulting.Failure;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
@@ -87,9 +88,10 @@ final class InteractiveExecutor implements AutoCloseable {
                 if (result.isSuccess()) this.engine.router().remember(context, decision, text);
             }
         } catch (Exception error) {
+            Failure failure = AgentException.failure(error);
             SystemMod.LOGGER.warn("Agent request failed: task={}, workflow={}, source={}, failure={}",
-                    id, moduleId.isBlank() ? "routing" : moduleId, context.routeSource(), AgentException.failure(error).name(), error);
-            result = SystemResults.error(AgentException.failure(error));
+                    id, moduleId.isBlank() ? "routing" : moduleId, context.routeSource(), failure.name(), AgentException.logCause(failure, error));
+            result = SystemResults.error(failure);
         }
         AgentResult<CardUpdate> completed = result;
         store.update(player, data -> {

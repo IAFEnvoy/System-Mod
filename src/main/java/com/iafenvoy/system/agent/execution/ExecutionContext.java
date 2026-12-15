@@ -15,6 +15,7 @@ import com.iafenvoy.assistant.storage.EventTask;
 import com.iafenvoy.assistant.tool.ToolContext;
 import com.iafenvoy.assistant.tool.ToolRegistry;
 import com.iafenvoy.assistant.util.CodecIO;
+import com.iafenvoy.assistant.util.RequestCancellation;
 import com.iafenvoy.system.SystemMod;
 import com.iafenvoy.system.agent.AgentException;
 import com.iafenvoy.system.agent.AgentFailure;
@@ -32,7 +33,6 @@ import net.minecraft.resources.Identifier;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -51,7 +51,7 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
     private final String language;
     private final SystemPrompts prompts;
     private RouteSource routeSource;
-    private final AtomicBoolean cancelled = new AtomicBoolean();
+    private final RequestCancellation cancellation = new RequestCancellation();
     private final Set<String> completedLocalSteps = new HashSet<>();
     private AgentModule.Descriptor module;
     private ModuleScope scope = ModuleScope.Global.INSTANCE;
@@ -430,15 +430,15 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
 
     @Override
     public void cancel() {
-        this.cancelled.set(true);
+        this.cancellation.cancel();
     }
 
     public boolean active() {
-        return !this.cancelled.get() && !this.engine.closed() && this.engine.current(this.player, this.incarnation) && this.remainingMillis() > 0;
+        return !this.cancellation.cancelled() && !this.engine.closed() && this.engine.current(this.player, this.incarnation) && this.remainingMillis() > 0;
     }
 
     public void check() {
-        if (this.cancelled.get() || this.engine.closed() || !this.engine.current(this.player, this.incarnation))
+        if (this.cancellation.cancelled() || this.engine.closed() || !this.engine.current(this.player, this.incarnation))
             throw new AgentException(AgentFailure.CANCELLED);
         if (this.remainingMillis() == 0) throw new AgentException(AgentFailure.EXPIRED);
         if (this.module != null && (!this.scope.available(owner -> this.engine.moduleEnabled(this.player, owner)) || !this.available(this.module.id())))
@@ -502,7 +502,7 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
     public <I, O> O model(String instruction, MapCodec<I> inputCodec, I input, List<ModelClient.Function> functions,
                           ModelClient.Options options, Function<ModelClient.Reply, O> decoder) throws Exception {
         return this.engine.modelExecutor().execute(this.player, instruction, () -> this.modelContent(inputCodec, input),
-                functions, options, this.budget, this.policy, this::modelTimeoutMillis, () -> {
+                 functions, options, this.budget, this.policy, this::modelTimeoutMillis, this.cancellation, () -> {
                     this.requireExternalServices();
                     this.checkModelOptions(options);
                 }, () -> {
@@ -510,8 +510,9 @@ public final class ExecutionContext implements ReActContext.Execution, WorkflowE
                     this.checkModelOptions(options);
                     this.reserveModelQuota();
                 }, this::persist, decoder, (reply, error) ->
-                        SystemMod.LOGGER.warn("Model decision failed validation: task={}, workflow={}, source={}, modelCall={}, response={}",
-                                this.taskId, this.module == null ? "routing" : this.module.id(), this.routeSource, this.modelCalls(), reply, error));
+                        SystemMod.LOGGER.warn("Model decision failed validation: task={}, workflow={}, source={}, modelCall={}, textLength={}, toolCalls={}, errorType={}",
+                                this.taskId, this.module == null ? "routing" : this.module.id(), this.routeSource, this.modelCalls(),
+                                Objects.toString(reply.value(), "").length(), reply.toolCalls().size(), error.getClass().getSimpleName()));
     }
 
     private void reserveModelQuota() {

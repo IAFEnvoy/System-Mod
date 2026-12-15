@@ -6,7 +6,11 @@ import com.iafenvoy.assistant.search.DeepSeekSearchClient;
 import com.iafenvoy.assistant.search.SearchException;
 import com.iafenvoy.assistant.search.SearchProvider;
 import com.iafenvoy.assistant.search.SelectingSearchProvider;
+import com.iafenvoy.assistant.speech.aliyun.AliyunAsrProvider;
+import com.iafenvoy.assistant.speech.aliyun.AliyunTtsProvider;
 import com.iafenvoy.assistant.speech.asr.AsrProvider;
+import com.iafenvoy.assistant.speech.deepseek.DeepSeekAsrProvider;
+import com.iafenvoy.assistant.speech.deepseek.DeepSeekTtsProvider;
 import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.system.agent.model.ModelClient;
 import com.iafenvoy.system.agent.model.OpenAiCompatibleClient;
@@ -16,10 +20,6 @@ import com.iafenvoy.system.config.credential.builtin.DeepSeekCredential;
 import com.iafenvoy.system.config.credential.builtin.OpenAiCredential;
 import com.iafenvoy.system.config.file.ApiConfig;
 import com.iafenvoy.system.config.file.SearchConfig;
-import com.iafenvoy.system.speech.aliyun.AliyunAsrProvider;
-import com.iafenvoy.system.speech.aliyun.AliyunTtsProvider;
-import com.iafenvoy.system.speech.deepseek.DeepSeekAsrProvider;
-import com.iafenvoy.system.speech.deepseek.DeepSeekTtsProvider;
 
 /**
  * Actual service constructors, independently extensible for each use of a credential.
@@ -33,11 +33,11 @@ public final class SystemServices {
     public static final CredentialManager<SearchProvider> SEARCH = AssistantServices.SEARCH
             .register(DeepSeekCredential.class, credential -> new DeepSeekSearchClient(SearchConfig.INSTANCE.get().settings(), credential.getApiKey()));
     public static final CredentialManager<TtsProvider> TTS = AssistantServices.TTS
-            .register(DeepSeekCredential.class, DeepSeekTtsProvider::new)
-            .register(DashScopeCredential.class, AliyunTtsProvider::new);
+            .register(DeepSeekCredential.class, credential -> new DeepSeekTtsProvider(credential.getApiKey()))
+            .register(DashScopeCredential.class, credential -> new AliyunTtsProvider(credential.getApiKey(), credential.getWorkspace()));
     public static final CredentialManager<AsrProvider> ASR = AssistantServices.ASR
-            .register(DeepSeekCredential.class, DeepSeekAsrProvider::new)
-            .register(AliyunNlsCredential.class, AliyunAsrProvider::new);
+            .register(DeepSeekCredential.class, credential -> new DeepSeekAsrProvider(credential.getApiKey()))
+            .register(AliyunNlsCredential.class, credential -> new AliyunAsrProvider(credential.getAppKey(), credential.getAccessKeyId(), credential.getAccessKeySecret()));
 
     private SystemServices() {
     }
@@ -46,8 +46,7 @@ public final class SystemServices {
         return new SelectingSearchProvider(() -> {
             synchronized (SearchConfig.INSTANCE) {
                 synchronized (ApiConfig.INSTANCE) {
-                    return ApiConfig.INSTANCE.get().create("search", SEARCH)
-                            .orElseThrow(() -> new SearchException("SEARCH_NOT_CONFIGURED"));
+                    return ApiConfig.INSTANCE.get().create("search", SEARCH).orElseThrow(() -> new SearchException("SEARCH_NOT_CONFIGURED"));
                 }
             }
         }, () -> SearchConfig.INSTANCE.get().baseUrl());

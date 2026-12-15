@@ -11,6 +11,9 @@ import com.iafenvoy.system.screen.AssistantGeometry;
 import com.iafenvoy.system.screen.card.CardPresentation;
 import com.iafenvoy.system.screen.card.CardTemplates;
 import com.iafenvoy.system.screen.card.CardUiState;
+import com.iafenvoy.system.screen.menu.AssistantMenu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.render.Drawer;
@@ -38,14 +41,9 @@ public final class AssistantScreen extends AssistantInputScreen {
     private record PendingScroll(double current, double target, boolean follow, boolean smooth) {
     }
 
-    public AssistantScreen() {
-        this("");
-    }
-
-    public AssistantScreen(String draft) {
-        super("system/assistant.html", draft);
-        this.setPauseGame(false);
-        this.setShowDefaultBackground(false);
+    public AssistantScreen(AssistantMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        this.page = menu.page();
     }
 
     @Override
@@ -67,7 +65,7 @@ public final class AssistantScreen extends AssistantInputScreen {
         this.page = next;
         Document document = this.getLinkedDocument();
         if (document == null) return;
-        this.updateLayout(document, false, () -> this.updatePage(document));
+        this.renderEntries();
     }
 
     public void workspaceCard(String page, CardView card) {
@@ -94,8 +92,8 @@ public final class AssistantScreen extends AssistantInputScreen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         Document document = this.getLinkedDocument();
         if (document == null) return;
         if (this.revision != AssistantClient.revision() || this.templateRevision != CardTemplates.revision())
@@ -153,6 +151,10 @@ public final class AssistantScreen extends AssistantInputScreen {
                 this.cardPages.keySet().retainAll(visibleCards);
                 this.renderedEntries = entries;
             }
+            List<CardUpdate> cards = entries.stream().map(AssistantClientState.ChatEntry::result)
+                    .filter(Objects::nonNull).flatMap(result -> result.cards().stream()).toList();
+            this.mountCardSlots(document, list, cards);
+            this.updateShiftTarget(cards, this.page.equals("chat"));
             for (Element button : list.querySelectorAll("button[data-requires-idle]")) {
                 boolean disabled = AssistantClient.state().busy() || "true".equals(button.getAttribute("data-card-disabled"));
                 if (button.isDisabled() != disabled) button.setDisabled(disabled);
@@ -171,7 +173,8 @@ public final class AssistantScreen extends AssistantInputScreen {
         if (!entry.text().isBlank()) row.appendChild(element(document, "div", "message_text", entry.text()));
         AgentResult<CardUpdate> result = entry.result();
         if (result != null) for (CardUpdate card : result.cards())
-            row.appendChild(renderCard(document, card, result.messageKey(), this.cardPages.computeIfAbsent(card.ref().id(), _ -> new CardUiState())));
+            row.appendChild(this.markCardSlots(renderCard(document, card, result.messageKey(),
+                    this.cardPages.computeIfAbsent(card.ref().id(), _ -> new CardUiState())), card));
         return row;
     }
 
@@ -233,8 +236,4 @@ public final class AssistantScreen extends AssistantInputScreen {
         }
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
 }

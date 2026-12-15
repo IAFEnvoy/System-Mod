@@ -1,6 +1,9 @@
 package com.iafenvoy.system;
 
+import com.iafenvoy.system.compat.curios.CuriosBackpackSlots;
 import com.iafenvoy.system.registry.*;
+import com.iafenvoy.system.screen.menu.SpaceCardInventory;
+import net.neoforged.fml.ModList;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -25,5 +28,9 @@ public final class SystemMod {
         SystemSoundEvents.REGISTRY.register(bus);
         SystemSpaceContentTypes.REGISTRY.register(bus);
         SystemTicketTypes.REGISTRY.register(bus);
+        SystemMenus.REGISTRY.register(bus);
+
+        SpaceCardInventory.register();
+        if (ModList.get().isLoaded("curios")) CuriosBackpackSlots.register();
     }
 }

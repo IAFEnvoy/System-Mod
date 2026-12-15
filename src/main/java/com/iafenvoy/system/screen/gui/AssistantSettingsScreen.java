@@ -58,13 +58,6 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
         super("system/assistant-settings.html", "");
         this.parent = parent;
         this.tab = tab;
-        this.setPauseGame(false);
-        this.setShowDefaultBackground(false);
-        if (parent instanceof AssistantInputScreen screen) {
-            Document document = screen.getLinkedDocument();
-            Element message = document == null ? null : document.getElementById("message");
-            if (message != null) screen.draft = message.getValue();
-        }
     }
 
     @Override
@@ -314,8 +307,8 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
+    protected void containerTick() {
+        super.containerTick();
         Document document = this.getLinkedDocument();
         if (document == null) return;
         if (this.apiSettings != null) this.apiSettings.refresh();
@@ -361,9 +354,6 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
     @Override
     public void onClose() {
         super.onClose();
-        if (this.parent instanceof AssistantScreen && AssistantClient.simpleMode()
-                || this.parent instanceof AssistantSimpleScreen && !AssistantClient.simpleMode())
-            AssistantClient.open(AssistantClient.simpleMode(), ((AssistantInputScreen) this.parent).draft);
-        else this.minecraft.setScreen(this.parent);
+        returnTo(this.parent);
     }
 }

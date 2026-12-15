@@ -15,6 +15,7 @@ import com.iafenvoy.assistant.storage.AgentStore;
 import com.iafenvoy.assistant.storage.EventTask;
 import com.iafenvoy.assistant.tool.ToolRegistry;
 import com.iafenvoy.assistant.util.CodecIO;
+import com.iafenvoy.saturn.runtime.resulting.Failure;
 import com.iafenvoy.saturn.util.HolderHelper;
 import com.iafenvoy.saturn.util.codec.schema.SchemaMapCodec;
 import com.iafenvoy.system.SystemMod;
@@ -77,15 +78,11 @@ public final class AgentEngine implements AutoCloseable, EventExecutor.Host<Play
         this.journal = Objects.requireNonNull(journal);
         this.model = new ModelGateway(model);
         this.modelExecutor = new ModelExecutor(this.model, AgentConfig.INSTANCE.get().concurrentModels(), SystemMod.MOD_ID);
-        this.router = new HybridRouter<>(this.modules, new SemanticRouter(SemanticConfig.INSTANCE::get),
-                (context, text, hints, capabilities, codec) -> {
-                    List<ConversationMemory.Entry> history = context.store().read(context.player(),
-                            data -> ConversationMemory.recent(data, context.taskId(), 1600));
-                    String prompt = context.prompt(SystemPrompts.ROUTING, Map.of("capabilities",
-                            CodecIO.encode(ModelRoute.Capability.CATALOGUE, capabilities)));
-                    return context.model(prompt, ModelRoute.Input.codec(ConversationMemory.Entry.CODEC),
-                            new ModelRoute.Input<>(text, history, hints), codec);
-                }, error -> switch (AgentException.failure(error)) {
+        this.router = new HybridRouter<>(this.modules, new SemanticRouter(SemanticConfig.INSTANCE), (context, text, hints, capabilities, codec) -> {
+            List<ConversationMemory.Entry> history = context.store().read(context.player(), data -> ConversationMemory.recent(data, context.taskId(), 1600));
+            String prompt = context.prompt(SystemPrompts.ROUTING, Map.of("capabilities", CodecIO.encode(ModelRoute.Capability.CATALOGUE, capabilities)));
+            return context.model(prompt, ModelRoute.Input.codec(ConversationMemory.Entry.CODEC), new ModelRoute.Input<>(text, history, hints), codec);
+        }, error -> switch (AgentException.failure(error)) {
             case AgentFailure.MODEL_NOT_CONFIGURED, AgentFailure.MODEL_DISABLED, AgentFailure.AI_FORBIDDEN -> true;
             default -> false;
         });
@@ -170,6 +167,7 @@ public final class AgentEngine implements AutoCloseable, EventExecutor.Host<Play
     }
 
     public void disconnected(UUID player) {
+        this.interactive.cancel(player);
         this.lifecycle.forEach(listener -> listener.event(player, AgentLifecycle.EventType.DISCONNECTED));
         this.playerLanguages.remove(player);
         this.router.clear(player);
@@ -394,9 +392,9 @@ public final class AgentEngine implements AutoCloseable, EventExecutor.Host<Play
         try {
             return this.workflows.execute(context, input, owner -> this.moduleAccess.test(context.player(), owner), policy);
         } catch (Exception error) {
-            SystemMod.LOGGER.warn("Agent workflow failed: task={}, workflow={}, source={}, failure={}",
-                    context.taskId(), input.id(), context.routeSource(), AgentException.failure(error).name(), error);
-            AgentResult<CardUpdate> failure = SystemResults.error(AgentException.failure(error));
+            Failure reason = AgentException.failure(error);
+            SystemMod.LOGGER.warn("Agent workflow failed: task={}, workflow={}, source={}, failure={}", context.taskId(), input.id(), context.routeSource(), reason.name(), AgentException.logCause(reason, error));
+            AgentResult<CardUpdate> failure = SystemResults.error(reason);
             return context.hasCompletedSteps() ? failure.partial() : failure;
         }
     }

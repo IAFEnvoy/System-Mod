@@ -1,5 +1,6 @@
 package com.iafenvoy.system.speech.tts;
 
+import com.iafenvoy.assistant.speech.tts.TtsProvider;
 import com.iafenvoy.system.speech.LocalSpeechUsage;
 
 import java.util.concurrent.atomic.AtomicBoolean;

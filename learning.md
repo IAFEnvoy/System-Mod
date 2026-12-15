@@ -47,7 +47,7 @@
 | 自由聊天 AI 表情、system:emotion 同步数据包语义注册表与自动提示词目录、客户端资源贴图 / 事件 / 超时、Arwes 表情 HUD、Saturn 编辑器、/emotion 本地状态与服务端覆盖、neutral → 紫黑缺图回退 | [自由聊天表情](docs/emotions.md)、[状态机](src/main/java/com/iafenvoy/system/screen/emotion/EmotionStateMachine.java)、[HUD](src/main/java/com/iafenvoy/system/screen/AssistantEmotionHud.java) |
 | 安装、绑定 / 撤销 / 重置、指令、界面、任务、商城、抽奖、隐私 | [使用与配置](docs/usage.md) |
 | 类型化 Credential、多字段鉴权、自动环境变量、正式类型注册表；用途仅选择账号，CredentialManager 构造实际服务；编辑副本与立即保存，两端隔离 | [API 管理](docs/api-management.md)、[ApiConfig](src/main/java/com/iafenvoy/system/config/file/ApiConfig.java)、[服务构造入口](src/main/java/com/iafenvoy/system/registry/SystemServices.java)、[凭据类型](src/main/java/com/iafenvoy/system/registry/SystemCredentialTypes.java) |
-| DeepSeek TTS / ASR、流式 PCM、完整 WAV 上传、自动语种、可选语音服务与按时长计费 | [DeepSeek 语音](docs/deepseek-speech.md)、[协议实现](src/main/java/com/iafenvoy/system/speech/deepseek) |
+| DeepSeek TTS / ASR、流式 PCM、完整 WAV 上传、自动语种、可选语音服务与按时长计费 | [DeepSeek 语音](docs/deepseek-speech.md)、[服务注册](src/main/java/com/iafenvoy/system/registry/SystemServices.java) |
 | Agent 执行流程、AgentAction 与 MapCodec 分派、Module / Tool 契约、类型化输入输出、玩家模块 DataStorage 扩展 | [Agent 运行结构与扩展](docs/agent-runtime.md) |
 | 标准 Chat Completions tools/tool_calls、ReAct 函数别名与 answer 收尾、非循环 JSON 决策、额度计费及常驻异常日志 | [模型接口](docs/model-api.md)、[通用 ReAct](docs/agent-react.md)、[协议 DTO](src/main/java/com/iafenvoy/system/agent/model/ChatCompletion.java) |
 | 助手 Brigadier 命令、ClientModuleCaches（绑定/命令缓存直接持有数据与维护逻辑）、原生命令补全、标签同步与两端命令构建顺序 | [Agent 入口](docs/agent-runtime.md#给-module-声明入口)、[客户端模块贡献](docs/feature-modules.md)、[缓存时序](docs/registries.md#仍保留的运行时登记表) |

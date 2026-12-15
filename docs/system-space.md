@@ -1,6 +1,6 @@
 # 系统空间
 
-发布内置 inbox 模块配置 `deposit_slots: 54`，仅限制主动存入；自定义配置省略时仍采用 Codec 默认值。奖励权益与空间总容量不因此缩小，详见[发布默认数据](release-data.md)。
+发布内置 inbox 模块配置 `deposit_slots: 54`，限制指令存入的账本条目；自定义配置省略时仍采用 Codec 默认值。奖励权益与空间总容量不因此缩小，详见[发布默认数据](release-data.md)。
 
 系统空间按玩家保存内容，独立于对话、签到与商城。当前内置物品、系统币、原版经验、Saturn action 和多选一奖励类型，配置见[奖励与非物品结果](rewards.md)；内容通过 `SpaceContent` / `SpaceContentType<T>` 扩展，后续可以接入实体、灵兽等类型，不需要改动空间账本、列表或取出动作。
 
@@ -10,7 +10,8 @@
 - 点击条目取出 1 份；按住 Shift 点击取出一批。物品使用堆叠上限，系统币为 64、经验点为 100、等级 / action 为 1；数量不足一批时取出剩余数量。
 - 输入或语音说“取出铁锭”“取出十个铁锭”“从系统空间取出一组铁锭”。英文可使用 `withdraw 10 minecraft:iron_ingot`、`take a stack of minecraft:iron_ingot`。
 - 卡片按共享网格分页，只创建当前页的控件；取出后原地更新数量。简约模式也可通过带编号的选项取出。
-- 点击“存入物品”打开服务端背包列表；点击存入一个，Shift 点击存入一组。`/space_inventory` / `/存入物品` 可直接打开列表，`/deposit`、`/deposit 10`、`/deposit stack` 分别存入主手一个、指定数量或一组。
+- 在助手中打开背包，把物品拖到系统空间卡片的 27 格手动储物区。系统空间为当前最新卡片时也可从背包 Shift 点击存入。
+- `/space_inventory` / `/存入物品` 可打开指令存入列表。`/deposit`、`/deposit 10`、`/deposit stack` 分别存入主手一个、指定数量或一组。
 - 输入或语音说“存入手持物品”“存入十个手持物品”“存入一组手持物品到系统空间”，可直接操作主手。自由聊天由 AI 选择存入能力时只返回列表，仍由玩家点击确认。
 - 待选择奖励点击后先预览再确认，见[多选一奖励](reward-choices.md)。
 
@@ -24,12 +25,15 @@
 
 `SpaceDataStorage` 位于 `module.builtin.storage`，通过 `SpaceSystemModule.STORAGE` 访问；内容 Codec 注册在 Saturn DataStorage 注册表。为了继续读取现有奖励记录，模块、动作、客户端实现和存储的原有 ID `system:inbox` 保留；界面、代码类名和新工具使用 Space 名称。旧 `/inbox` / “收件箱”仍作为入口别名。
 
+手动储物格和奖励账本一起保存在世界的 `system/players/<UUID>.dat` 压缩 NBT 中。
+
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
 | `entries` | ID → `SpaceEntry` | 任意内容类型的持久化条目 |
 | `deliveries` | ID → `Delivery` | 签到、商城、抽奖等来源的交付记录 |
 | `choices` | 票据 → `ChoiceReceipt` | 永久选择快照及已选选项，旧按钮重试不重复发放 |
 | `deposits` | ID → `SpaceDeposit` | 主动存入的扣除、预留、结算和核对回执 |
+| `manual_items` | 物品栈列表 | 手动储物区的 27 个格位，按顺序保存数量和组件 |
 
 每个 `SpaceEntry` 保存 `id`、`content`、正整数 `amount`、可选 `entitlement` 和 `state`。`content.type` 从正式注册表 `system:space_content_type` 分派，其余字段由内容类型的 MapCodec 定义。内置物品条目示例：
 

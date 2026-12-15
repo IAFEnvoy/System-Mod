@@ -21,7 +21,7 @@ public final class AssistantThemes {
 
     public static boolean select(String theme) {
         ClientConfig settings = ClientConfig.INSTANCE.get();
-        ClientConfig.INSTANCE.set(new ClientConfig(settings.simpleMode(), theme, settings.cardAnimations(), settings.cardsOnOtherScreens()));
+        ClientConfig.INSTANCE.set(new ClientConfig(settings.simpleMode(), theme, settings.cardAnimations(), settings.cardsOnOtherScreens(), settings.worldPanels()));
         boolean saved = ClientConfig.INSTANCE.save();
         for (Document document : List.copyOf(Document.getAll()))
             if (document.isActive() && document.getPath().startsWith("system/"))

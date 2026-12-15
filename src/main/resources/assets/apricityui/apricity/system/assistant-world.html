@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="aui-viewport" content="mode=fixed,width=320,height=368,scale=1">
+    <meta name="aui-mouse-events" content="passthrough">
+    <style>
+        body { margin: 0; color: #e8f7ff; font-size: 13px; }
+        #world_panels { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 320px; height: 368px; }
+        .world_section { display: none; box-sizing: border-box; padding: 7px 10px; border: 1px solid #3c96ad; border-radius: 5px; background: rgba(8, 24, 35, .92); overflow: hidden; }
+        .world_section h2 { margin: 0 0 4px; color: #8edfed; font-size: 12px; line-height: 15px; }
+        .world_section .world_text { margin: 0; max-height: 60px; line-height: 15px; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+        #world_panel { min-height: 96px; }
+        #world_panel .world_text { max-height: 120px; }
+    </style>
+</head>
+<body>
+<div id="world_panels">
+    <div id="world_panel" class="world_section"><h2></h2><div class="world_text"></div></div>
+    <div id="world_notification" class="world_section"><h2></h2><div class="world_text"></div></div>
+    <div id="world_pins" class="world_section"><h2></h2><div class="world_text"></div></div>
+</div>
+</body>
+</html>

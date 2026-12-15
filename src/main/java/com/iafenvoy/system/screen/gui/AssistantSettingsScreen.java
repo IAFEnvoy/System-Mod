@@ -10,6 +10,7 @@ import com.iafenvoy.system.config.file.ClientConfig;
 import com.iafenvoy.system.config.file.RecognitionConfig;
 import com.iafenvoy.system.config.file.SpeechConfig;
 import com.iafenvoy.system.screen.AssistantThemes;
+import com.iafenvoy.system.screen.AssistantWorldPanels;
 import com.iafenvoy.system.speech.asr.AssistantRecognition;
 import com.iafenvoy.system.speech.tts.AssistantSpeech;
 import com.iafenvoy.system.speech.tts.SpeechState;
@@ -74,6 +75,25 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
         });
         bindSwitch(document, "settings_card_animations", _ -> this.saveCardSettings(document));
         bindSwitch(document, "settings_cards_other_screens", _ -> this.saveCardSettings(document));
+        Element worldPanels = document.getElementById("settings_world_panels");
+        if (worldPanels != null) {
+            for (ClientConfig.WorldPanels mode : ClientConfig.WorldPanels.values()) {
+                String value = mode.getSerializedName();
+                Element option = document.createElement("option");
+                option.setAttribute("value", value);
+                option.setTextContent(tr("system.ui.world_panels." + value));
+                worldPanels.appendChild(option);
+            }
+            worldPanels.addEventListener("change", _ -> {
+                String value = worldPanels.getValue();
+                for (ClientConfig.WorldPanels mode : ClientConfig.WorldPanels.values()) {
+                    if (mode.getSerializedName().equals(value)) {
+                        this.saveWorldPanelSetting(mode);
+                        return;
+                    }
+                }
+            });
+        }
         Element languageSelect = document.getElementById("speech_language");
         for (String language : SpeechConfig.LANGUAGES) {
             Element option = document.createElement("option");
@@ -237,7 +257,15 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
         ClientConfig settings = ClientConfig.INSTANCE.get();
         ClientConfig.INSTANCE.set(new ClientConfig(settings.simpleMode(), settings.theme(),
                 switchChecked(document.getElementById("settings_card_animations")),
-                switchChecked(document.getElementById("settings_cards_other_screens"))));
+                switchChecked(document.getElementById("settings_cards_other_screens")), settings.worldPanels()));
+        this.generalStatus = tr(ClientConfig.INSTANCE.save() ? "system.ui.settings_saved" : "system.ui.settings_config_error");
+        this.renderControls();
+    }
+
+    private void saveWorldPanelSetting(ClientConfig.WorldPanels mode) {
+        ClientConfig settings = ClientConfig.INSTANCE.get();
+        ClientConfig.INSTANCE.set(new ClientConfig(settings.simpleMode(), settings.theme(), settings.cardAnimations(),
+                settings.cardsOnOtherScreens(), mode));
         this.generalStatus = tr(ClientConfig.INSTANCE.save() ? "system.ui.settings_saved" : "system.ui.settings_config_error");
         this.renderControls();
     }
@@ -275,6 +303,10 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
         }
         switchChecked(document.getElementById("settings_card_animations"), ClientConfig.INSTANCE.get().cardAnimations());
         switchChecked(document.getElementById("settings_cards_other_screens"), ClientConfig.INSTANCE.get().cardsOnOtherScreens());
+        ClientConfig.WorldPanels worldMode = ClientConfig.INSTANCE.get().worldPanels();
+        Element worldPanels = document.getElementById("settings_world_panels");
+        if (worldPanels != null && !worldMode.getSerializedName().equals(worldPanels.getValue()))
+            worldPanels.setValue(worldMode.getSerializedName());
         switchChecked(document.getElementById("history_toggle"), this.saveHistory);
         switchChecked(document.getElementById("speech_enabled"), this.speechForm.enabled());
         switchChecked(document.getElementById("speech_notification_sound"), this.speechForm.notificationSoundEnabled());
@@ -311,6 +343,9 @@ public final class AssistantSettingsScreen extends AssistantInputScreen {
         super.containerTick();
         Document document = this.getLinkedDocument();
         if (document == null) return;
+        Element worldPolicy = document.getElementById("settings_world_panels_policy");
+        if (worldPolicy != null) display(worldPolicy,
+                ClientConfig.INSTANCE.get().worldPanels() == ClientConfig.WorldPanels.PUBLIC && !AssistantWorldPanels.publicAllowed() ? "block" : "none");
         if (this.apiSettings != null) this.apiSettings.refresh();
         if (this.savingPreferences && !AssistantClient.state().busy()) {
             this.savingPreferences = false;

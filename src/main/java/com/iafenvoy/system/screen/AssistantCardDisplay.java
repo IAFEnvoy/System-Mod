@@ -7,6 +7,7 @@ import com.iafenvoy.system.data.card.CardContext;
 import com.iafenvoy.system.data.card.CardUpdate;
 import com.iafenvoy.system.data.card.DisplayCard;
 import com.iafenvoy.system.data.card.DisplayCardKey;
+import com.iafenvoy.system.data.card.client.ClientCards;
 import com.iafenvoy.system.module.client.ClientModuleCaches;
 import com.iafenvoy.system.module.client.DisplayCardCache;
 import com.iafenvoy.system.registry.SystemHudEntries;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Passive persistent cards use their own document, with no notification queue, speech session or countdown.
@@ -44,6 +46,9 @@ public final class AssistantCardDisplay {
     private static long cardsRevision = -1;
     private static long templatesRevision = -1;
     private static long failedRevision = -1;
+    private static long worldCardsRevision = -1;
+    private static long worldTemplatesRevision = -1;
+    private static String worldText = "";
     private static Set<DisplayCardKey> activeCards = Set.of();
     private static final Set<Object> SUSPENDERS = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Map<DisplayCardKey, RenderedCard> RENDERED = new LinkedHashMap<>();
@@ -163,7 +168,23 @@ public final class AssistantCardDisplay {
     private static boolean canRender() {
         Minecraft minecraft = Minecraft.getInstance();
         // Retain outgoing documents over other screens until their transitions finish.
-        return minecraft.player != null && minecraft.level != null && !minecraft.options.hideGui;
+        return minecraft.player != null && minecraft.level != null && !minecraft.options.hideGui && !AssistantWorldPanels.showingPins();
+    }
+
+    static String worldText() {
+        DisplayCardCache cache = ClientModuleCaches.DISPLAY_CARDS;
+        if (worldCardsRevision != cache.revision() || worldTemplatesRevision != CardTemplates.revision()) {
+            worldCardsRevision = cache.revision();
+            worldTemplatesRevision = CardTemplates.revision();
+            worldText = cache.cards().stream().flatMap(card -> card.data().stream()).limit(4)
+                    .map(data -> ClientCards.view(CardUpdate.show(data)).summary().getString())
+                    .filter(text -> !text.isBlank()).collect(Collectors.joining("\n"));
+        }
+        return worldText;
+    }
+
+    static void hideOverlay() {
+        if (document != null) unmount();
     }
 
     private static boolean canShow(Screen screen) {

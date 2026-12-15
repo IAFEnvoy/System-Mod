@@ -90,7 +90,7 @@ public final class AssistantClient {
 
     public static void configureMode(boolean simple) {
         ClientConfig settings = ClientConfig.INSTANCE.get();
-        ClientConfig.INSTANCE.set(new ClientConfig(simple, settings.theme(), settings.cardAnimations(), settings.cardsOnOtherScreens()));
+        ClientConfig.INSTANCE.set(new ClientConfig(simple, settings.theme(), settings.cardAnimations(), settings.cardsOnOtherScreens(), settings.worldPanels()));
     }
 
     public static void open(boolean simple, String draft) {

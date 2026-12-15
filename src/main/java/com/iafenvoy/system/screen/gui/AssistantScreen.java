@@ -36,7 +36,7 @@ public final class AssistantScreen extends AssistantInputScreen {
     private PendingScroll pendingScroll;
     private long revision = -1;
     private long templateRevision = -1;
-    private String page = "chat";
+    private String page;
 
     private record PendingScroll(double current, double target, boolean follow, boolean smooth) {
     }

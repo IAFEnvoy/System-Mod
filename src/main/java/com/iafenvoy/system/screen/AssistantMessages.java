@@ -66,6 +66,16 @@ public final class AssistantMessages {
     private AssistantMessages() {
     }
 
+    static String worldText() {
+        return current == null ? "" : current.text();
+    }
+
+    static void showInWorld(boolean inWorld) {
+        if (document == null || document.isDisposed()) return;
+        Element.DOMTokenList classes = document.body.getClassList();
+        if (classes.contains("shown_in_world") != inWorld) classes.toggle("shown_in_world", inWorld);
+    }
+
     private enum Phase {
         HIDDEN, EXPANDING, FADING_IN, VISIBLE, FADING_OUT, COLLAPSING
     }
